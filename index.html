@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة الجيم والاشتراكات</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #334155;
+    }
+    h1, h2 { margin-top: 0; font-size: 18px; color: #38bdf8; }
+    .field { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    button {
+      background: #0284c7;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    button:hover { background: #0369a1; }
+    .search-box {
+      margin-bottom: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: right;
+      border-bottom: 1px solid #334155;
+    }
+    th { color: #94a3b8; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .active { background: #065f46; color: #6ee7b7; }
+    .expired { background: #7f1d1d; color: #fca5a5; }
+    .delete-btn {
+      background: #dc2626;
+      padding: 4px 8px;
+      font-size: 12px;
+      width: auto;
+      margin: 0;
+    }
+    .delete-btn:hover { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- نموذج تسجيل اشتراك -->
+    <div class="card">
+      <h1>تسجيل اشتراك جديد</h1>
+      <form id="memberForm">
+        <div class="field">
+          <label for="memberCode">كود العضو</label>
+          <input type="text" id="memberCode" required placeholder="مثال: GYM-101" />
+        </div>
+
+        <div class="field">
+          <label for="fullName">اسم المشترك</label>
+          <input type="text" id="fullName" required placeholder="الاسم بالكامل" />
+        </div>
+
+        <div class="field">
+          <label for="phone">رقم الهاتف</label>
+          <input type="tel" id="phone" required placeholder="01xxxxxxxxx" />
+        </div>
+
+        <div class="field">
+          <label for="plan">الباقة</label>
+          <select id="plan" required>
+            <option value="30">اشتراك شهري (30 يوم - 500 ج.م)</option>
+            <option value="90">اشتراك 3 شهور (90 يوم - 1300 ج.م)</option>
+            <option value="180">اشتراك 6 شهور (180 يوم - 2400 ج.م)</option>
+            <option value="365">اشتراك سنوي (365 يوم - 4200 ج.م)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="startDate">تاريخ البداية</label>
+          <input type="date" id="startDate" required />
+        </div>
+
+        <button type="submit">حفظ الاشتراك</button>
+      </form>
+    </div>
+
+    <!-- جدول المشتركين -->
+    <div class="card">
+      <h2>قائمة المشتركين الحاليين</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الكود أو رقم الهاتف..." />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>الكود</th>
+            <th>الاسم</th>
+            <th>الهاتف</th>
+            <th>الانتهاء</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="membersTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("memberForm");
+    const tableBody = document.getElementById("membersTable");
+    const startDateInput = document.getElementById("startDate");
+    const searchInput = document.getElementById("searchInput");
+
+    // تعيين تاريخ اليوم كقيمة افتراضية
+    startDateInput.valueAsDate = new Date();
+
+    // تحميل البيانات المحفوظة محلياً في المتصفح
+    let members = JSON.parse(localStorage.getItem("gym_members") || "[]");
+
+    function saveMembers() {
+      localStorage.setItem("gym_members", JSON.stringify(members));
+    }
+
+    function calculateEndDate(startStr, days) {
+      const date = new Date(startStr);
+      date.setDate(date.getDate() + Number(days));
+      return date.toISOString().split("T")[0];
+    }
+
+    function deleteMember(index) {
+      members.splice(index, 1);
+      saveMembers();
+      renderTable(searchInput.value);
+    }
+
+    function renderTable(filterText = "") {
+      const today = new Date().toISOString().split("T")[0];
+      const query = filterText.trim().toLowerCase();
+
+      tableBody.innerHTML = members
+        .map((m, index) => ({ ...m, index }))
+        .filter((m) =>
+          m.code.toLowerCase().includes(query) ||
+          m.name.toLowerCase().includes(query) ||
+          m.phone.includes(query)
+        )
+        .map((m) => {
+          const isActive = m.endDate >= today;
+          return `
+            <tr>
+              <td>${m.code}</td>
+              <td>${m.name}</td>
+              <td>${m.phone}</td>
+              <td>${m.endDate}</td>
+              <td><span class="badge ${isActive ? "active" : "expired"}">${isActive ? "ساري" : "منتهي"}</span></td>
+              <td><button type="button" class="delete-btn" onclick="deleteMember(${m.index})">حذف</button></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("memberCode").value.trim();
+      const name = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const days = document.getElementById("plan").value;
+      const startDate = startDateInput.value;
+      const endDate = calculateEndDate(startDate, days);
+
+      members.unshift({ code, name, phone, endDate });
+      saveMembers();
+      renderTable(searchInput.value);
+      form.reset();
+      startDateInput.valueAsDate = new Date();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      renderTable(e.target.value);
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
