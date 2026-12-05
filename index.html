@@ -1169,24 +1169,42 @@
       }
 
       const rem = Math.max(0, calcRemainingDays(m.endDate));
-      const todayDay = JS_TO_AR_DAY[new Date().getDay()];
+      const nowObj = new Date();
+      const todayIdx = nowObj.getDay();
+      const todayDay = JS_TO_AR_DAY[todayIdx];
       const hasWorkoutToday = m.selectedDays.includes(todayDay);
       const wk = workouts[m.code] || {};
       const todayExercises = wk[todayDay] || (hasWorkoutToday
         ? "تمرين اليوم محدد في جدولك (بانتظار تخصيص تفاصيل الكوتش إن وُجد)."
         : "اليوم راحة من التمرين.");
 
+      const subscribedDays = Array.isArray(m.selectedDays) && m.selectedDays.length
+        ? m.selectedDays
+        : WEEK_DAYS;
+
+      let nextWorkoutLabel = "غير محدد";
+      for (let offset = 1; offset <= 7; offset++) {
+        const candDate = new Date(nowObj);
+        candDate.setDate(nowObj.getDate() + offset);
+        const candDayName = JS_TO_AR_DAY[candDate.getDay()];
+        if (subscribedDays.includes(candDayName)) {
+          const isoDate = candDate.toISOString().split("T")[0];
+          const relText = offset === 1 ? "غداً" : `بعد ${offset} أيام`;
+          nextWorkoutLabel = `${candDayName} (${isoDate}) • ${relText}`;
+          break;
+        }
+      }
+
       const memberNotifs = notifications.filter((n) => n.memberCode === m.code);
       const notifsHtml = memberNotifs.length
         ? memberNotifs.map((n) => `<div class="notif-item">${n.time} — ${n.message}</div>`).join("")
         : `<p style="color:var(--muted); font-size:13px;">لا توجد إشعارات جديدة.</p>`;
 
-      const weekHtml = WEEK_DAYS.map((d) => {
-        const activeDay = m.selectedDays.includes(d);
+      const weekHtml = subscribedDays.map((d) => {
         return `
           <div class="workout-item">
-            <div class="workout-day">${d} ${activeDay ? "• يوم تمرين" : "• راحة"}</div>
-            <div style="font-size:13px; color:#cbd5e1;">${wk[d] || (activeDay ? "تمرين حسب جدولك" : "راحة")}</div>
+            <div class="workout-day">${d} • يوم تمرين</div>
+            <div style="font-size:13px; color:#cbd5e1;">${wk[d] || "تمرين حسب جدولك"}</div>
           </div>
         `;
       }).join("");
@@ -1196,6 +1214,10 @@
           <div class="kpi"><div class="kpi-label">المشترك</div><div class="kpi-num" style="font-size:18px;">${m.name}</div></div>
           <div class="kpi"><div class="kpi-label">الأيام المتبقية في اشتراكك</div><div class="kpi-num">${rem} يوم</div></div>
           <div class="kpi"><div class="kpi-label">حالة اليوم (${todayDay})</div><div class="kpi-num" style="font-size:16px; color:${hasWorkoutToday ? "#6ee7b7" : "#facc15"};">${hasWorkoutToday ? "لديك تمرين اليوم" : "يوم راحة"}</div></div>
+        </div>
+        <div class="workout-item" style="border-color:var(--gold); margin-bottom:12px;">
+          <div class="workout-day">موعد التمرين القادم:</div>
+          <div style="font-size:14px; color:#f8fafc;">${nextWorkoutLabel}</div>
         </div>
         <div class="workout-item" style="border-color:var(--accent);">
           <div class="workout-day">تمرينك اليوم (${todayDay}):</div>
@@ -1336,11 +1358,23 @@
       }).join("");
     }
 
+    function populateWorkoutDaysForSelectedMember() {
+      const daySel = document.getElementById("wkDay");
+      const code = document.getElementById("wkMember").value;
+      const m = members.find((x) => x.code === code);
+      const allowedDays = (m && Array.isArray(m.selectedDays) && m.selectedDays.length)
+        ? m.selectedDays
+        : WEEK_DAYS;
+      daySel.innerHTML = allowedDays.map((d) => `<option value="${d}">${d}</option>`).join("");
+    }
+
     function renderWorkoutsSection() {
       const sel = document.getElementById("wkMember");
       sel.innerHTML = members.length
         ? members.map((m) => `<option value="${m.code}">${m.name} (${m.code})</option>`).join("")
         : `<option value="">لا يوجد عملاء</option>`;
+      sel.onchange = populateWorkoutDaysForSelectedMember;
+      populateWorkoutDaysForSelectedMember();
 
       const box = document.getElementById("assignedWorkoutsBox");
       const codes = Object.keys(workouts);
