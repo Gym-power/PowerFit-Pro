@@ -729,6 +729,16 @@
       pass: "Admin@2026",
       name: "الأدمن",
       role: "admin",
+      isDemo: false,
+      permissions: { addSub: true, renewSub: true, workouts: true, reports: true }
+    };
+
+    const DEMO_ADMIN_ACCOUNT = {
+      email: "demo.admin@powerfit.local",
+      pass: "DemoAdmin@2026",
+      name: "أدمن تجريبي (Demo)",
+      role: "admin",
+      isDemo: true,
       permissions: { addSub: true, renewSub: true, workouts: true, reports: true }
     };
 
@@ -778,6 +788,8 @@
 
     function todayISO() { return new Date().toISOString().split("T")[0]; }
     function isAdmin() { return currentSession && currentSession.role === "admin"; }
+    function isDemoAdmin() { return isAdmin() && Boolean(currentSession.isDemo); }
+    function isPrimaryAdmin() { return isAdmin() && !isDemoAdmin(); }
     function isCoach() { return currentSession && currentSession.role === "coach"; }
     function isStaff() { return isAdmin() || isCoach(); }
     function isMember() { return currentSession && currentSession.role === "member"; }
@@ -1007,7 +1019,22 @@
             role: "admin",
             name: ADMIN_ACCOUNT.name,
             email: ADMIN_ACCOUNT.email,
+            isDemo: false,
             permissions: ADMIN_ACCOUNT.permissions
+          };
+          sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
+          closeLoginModal();
+          applyRoleVisibility();
+          return;
+        }
+
+        if (email === DEMO_ADMIN_ACCOUNT.email.toLowerCase() && pass === DEMO_ADMIN_ACCOUNT.pass) {
+          currentSession = {
+            role: "admin",
+            name: DEMO_ADMIN_ACCOUNT.name,
+            email: DEMO_ADMIN_ACCOUNT.email,
+            isDemo: true,
+            permissions: DEMO_ADMIN_ACCOUNT.permissions
           };
           sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
           closeLoginModal();
@@ -1483,6 +1510,10 @@
 
       const name = document.getElementById("coachNameInput").value.trim();
       const email = document.getElementById("coachEmailInput").value.trim().toLowerCase();
+      if (email === ADMIN_ACCOUNT.email.toLowerCase() || email === DEMO_ADMIN_ACCOUNT.email.toLowerCase()) {
+        alert("لا يمكن تعديل أو استبدال حساب الأدمن الرئيسي أو حساب الديمو.");
+        return;
+      }
       const pass = document.getElementById("coachPassInput").value;
       const permissions = {
         addSub: document.getElementById("permAddSub").checked,
@@ -1526,12 +1557,24 @@
 
     function renderCoachesSection() {
       const box = document.getElementById("coachesListBox");
+      if (!box) return;
+      const primaryCardHtml = `
+        <div class="workout-item" style="border-color:var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div class="workout-day">${ADMIN_ACCOUNT.name} الرئيسي <span class="badge vip-badge">محمي</span></div>
+              <div style="font-size:12px; color:var(--muted);">البريد: ${ADMIN_ACCOUNT.email} — لا يمكن تعديله أو إيقافه أو حذفه من أي حساب آخر</div>
+            </div>
+          </div>
+        </div>
+        ${isDemoAdmin() ? `<div class="notif-box" style="margin-bottom:12px;"><strong>وضع تجربة (Demo Admin):</strong> يمكنك تجربة جميع أقسام النظام وإدارة الكوتش، مع حماية حساب الأدمن الرئيسي بالكامل.</div>` : ""}
+      `;
       if (!coaches.length) {
-        box.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا يوجد كوتش مسجلون حالياً.</p>`;
+        box.innerHTML = primaryCardHtml + `<p style="color:var(--muted); font-size:13px;">لا يوجد كوتش مسجلون حالياً.</p>`;
         return;
       }
 
-      box.innerHTML = coaches.map((c, i) => {
+      box.innerHTML = primaryCardHtml + coaches.map((c, i) => {
         const perms = c.permissions || {};
         return `
           <div class="workout-item">
