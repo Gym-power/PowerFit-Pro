@@ -382,8 +382,15 @@
           </div>
 
           <div class="field">
-            <label for="pubPromoCode">كود خصم عميل مميز (اختياري)</label>
-            <input type="text" id="pubPromoCode" placeholder="مثال: VIP15" oninput="onPublicFormChange()" />
+            <label for="pubPaymentMethod">طريقة الدفع</label>
+            <select id="pubPaymentMethod" onchange="onPublicFormChange()"></select>
+            <div id="pubPaymentDetails" class="workout-item" style="margin-top:8px; font-size:12px; color:#cbd5e1;"></div>
+            <div id="pubReceiptBox" class="hidden" style="margin-top:8px;">
+              <label for="pubReceiptRef">رقم مرجعي أو بيانات إيصال التحويل (فودافون كاش / إنستاباي)</label>
+              <input type="text" id="pubReceiptRef" placeholder="مثال: رقم العملية أو اسم المحوّل" />
+              <label for="pubReceiptFile" style="margin-top:8px;">صورة إيصال التحويل (اختياري)</label>
+              <input type="file" id="pubReceiptFile" accept="image/*" />
+            </div>
           </div>
 
           <div class="price-box">
@@ -600,19 +607,51 @@
 
           <div>
             <div class="card">
-              <h2>خصومات العملاء المميزين (أدمن)</h2>
-              <form id="vipDiscountForm">
+              <h2>خصم مباشر لعميل (بالاسم أو الكود) وإشعار واتساب (أدمن)</h2>
+              <form id="directDiscountForm">
                 <div class="field">
-                  <label for="vipCodeInput">كود خصم مميز (مثال: VIP15)</label>
-                  <input type="text" id="vipCodeInput" required placeholder="VIP15" />
+                  <label for="discMemberSelect">اختر العميل (الاسم أو الكود)</label>
+                  <select id="discMemberSelect" required></select>
                 </div>
                 <div class="field">
-                  <label for="vipPctInput">نسبة الخصم (%)</label>
-                  <input type="number" id="vipPctInput" min="1" max="90" required placeholder="15" />
+                  <label for="discPctInput">نسبة الخصم للعميل (%)</label>
+                  <input type="number" id="discPctInput" min="1" max="90" required placeholder="مثال: 20" />
                 </div>
-                <button type="submit" class="green" style="width:100%;">إضافة / تحديث كود الخصم</button>
+                <button type="submit" class="green" style="width:100%;">تطبيق الخصم وإرسال إشعار التطبيق والواتساب</button>
               </form>
-              <div id="vipCodesList" style="margin-top:12px;"></div>
+              <div id="appliedDiscountsList" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>أرقام واتساب الأدمن لاستقبال الإشعارات</h2>
+              <form id="adminWaForm">
+                <div class="field">
+                  <label for="adminWaInput">إضافة رقم واتساب للأدمن</label>
+                  <input type="tel" id="adminWaInput" required placeholder="01xxxxxxxxx" />
+                </div>
+                <button type="submit" class="secondary" style="width:100%;">إضافة رقم واتساب</button>
+              </form>
+              <div id="adminWaList" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>طرق الدفع (فودافون كاش / إنستاباي / دفع في الجيم)</h2>
+              <form id="paymentSettingsForm">
+                <div class="perm-row" style="margin-bottom:10px;">
+                  <label class="perm-check"><input type="checkbox" id="payGymCashCheck" /> الدفع في الجيم</label>
+                  <label class="perm-check"><input type="checkbox" id="payVodafoneCheck" /> فودافون كاش</label>
+                  <label class="perm-check"><input type="checkbox" id="payInstapayCheck" /> إنستاباي (InstaPay)</label>
+                </div>
+                <div class="field">
+                  <label for="vodafoneNumInput">رقم فودافون كاش للجيم</label>
+                  <input type="text" id="vodafoneNumInput" placeholder="010xxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="instapayHandleInput">حساب / رقم إنستاباي (InstaPay)</label>
+                  <input type="text" id="instapayHandleInput" placeholder="gym@instapay أو 010xxxxxxxx" />
+                </div>
+                <button type="submit" class="gold" style="width:100%;">حفظ إعدادات الدفع</button>
+              </form>
             </div>
 
             <div class="card">
@@ -646,35 +685,56 @@
         </div>
       </div>
 
-      <!-- 5. إدارة الكوتش والصلاحيات (للأدمن فقط) -->
+      <!-- 5. إدارة الكوتش والصلاحيات وتحديث كلمات المرور -->
       <div id="staff-tab-coaches" class="staff-panel hidden">
         <div class="grid-2">
-          <div class="card">
-            <h2>إضافة كوتش جديد وتحديد صلاحياته (أدمن)</h2>
-            <form id="coachAddForm">
-              <div class="field">
-                <label for="coachNameInput">اسم الكوتش</label>
-                <input type="text" id="coachNameInput" required placeholder="مثال: كابتن أحمد" />
-              </div>
-              <div class="field">
-                <label for="coachEmailInput">البريد الإلكتروني للكوتش</label>
-                <input type="email" id="coachEmailInput" required placeholder="coach.ahmed@gym.com" />
-              </div>
-              <div class="field">
-                <label for="coachPassInput">كلمة المرور</label>
-                <input type="text" id="coachPassInput" required placeholder="أدخل كلمة مرور للكوتش" />
-              </div>
-              <div class="field">
-                <label>صلاحيات عمل الكوتش</label>
-                <div class="perm-row">
-                  <label class="perm-check"><input type="checkbox" id="permAddSub" checked /> إضافة اشتراكات</label>
-                  <label class="perm-check"><input type="checkbox" id="permRenewSub" checked /> تجديد اشتراكات</label>
-                  <label class="perm-check"><input type="checkbox" id="permWorkouts" checked /> جداول التمارين</label>
-                  <label class="perm-check"><input type="checkbox" id="permReports" /> عرض التقارير</label>
+          <div>
+            <div class="card" id="coachAddCard">
+              <h2>إضافة كوتش جديد وتحديد صلاحياته (أدمن)</h2>
+              <form id="coachAddForm">
+                <div class="field">
+                  <label for="coachNameInput">اسم الكوتش</label>
+                  <input type="text" id="coachNameInput" required placeholder="مثال: كابتن أحمد" />
                 </div>
-              </div>
-              <button type="submit" class="green" style="width:100%;">حفظ الكوتش</button>
-            </form>
+                <div class="field">
+                  <label for="coachEmailInput">البريد الإلكتروني للكوتش</label>
+                  <input type="email" id="coachEmailInput" required placeholder="ahmed@gym.com" />
+                </div>
+                <div class="field">
+                  <label for="coachPassInput">كلمة المرور</label>
+                  <input type="text" id="coachPassInput" required placeholder="أدخل كلمة مرور للكوتش" />
+                </div>
+                <div class="field">
+                  <label>صلاحيات عمل الكوتش</label>
+                  <div class="perm-row">
+                    <label class="perm-check"><input type="checkbox" id="permAddSub" checked /> إضافة اشتراكات</label>
+                    <label class="perm-check"><input type="checkbox" id="permRenewSub" checked /> تجديد اشتراكات</label>
+                    <label class="perm-check"><input type="checkbox" id="permWorkouts" checked /> جداول التمارين</label>
+                    <label class="perm-check"><input type="checkbox" id="permReports" /> عرض التقارير</label>
+                  </div>
+                </div>
+                <button type="submit" class="green" style="width:100%;">حفظ الكوتش</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>تحديث كلمة المرور</h2>
+              <form id="passwordUpdateForm">
+                <div class="field" id="pwTargetGroup">
+                  <label for="pwTargetSelect">اختر الحساب المطلوب تحديث كلمته</label>
+                  <select id="pwTargetSelect" onchange="onPwTargetChange()"></select>
+                </div>
+                <div class="field">
+                  <label for="newPasswordInput">كلمة المرور الجديدة</label>
+                  <input type="password" id="newPasswordInput" required placeholder="أدخل كلمة المرور الجديدة" />
+                </div>
+                <div class="field">
+                  <label for="confirmPasswordInput">تأكيد كلمة المرور الجديدة</label>
+                  <input type="password" id="confirmPasswordInput" required placeholder="أعد إدخال كلمة المرور الجديدة" />
+                </div>
+                <button type="submit" class="gold" style="width:100%;">حفظ كلمة المرور الجديدة</button>
+              </form>
+            </div>
           </div>
 
           <div class="card">
@@ -725,7 +785,7 @@
     };
 
     const ADMIN_ACCOUNT = {
-      email: "admin@powerfit.local",
+      email: "admin@gym.com",
       pass: "Admin@2026",
       name: "الأدمن",
       role: "admin",
@@ -734,7 +794,7 @@
     };
 
     const DEMO_ADMIN_ACCOUNT = {
-      email: "demo.admin@powerfit.local",
+      email: "demo.admin@gym.com",
       pass: "DemoAdmin@2026",
       name: "أدمن تجريبي (Demo)",
       role: "admin",
@@ -745,7 +805,7 @@
     const DEFAULT_COACHES = [
       {
         name: "الكوتش الرئيسي",
-        email: "coach@powerfit.local",
+        email: "coach@gym.com",
         pass: "Coach@2026",
         active: true,
         permissions: { addSub: true, renewSub: true, workouts: true, reports: true }
@@ -766,13 +826,30 @@
       mixed: "06:30 م - 11:30 م"
     };
 
+    const DEFAULT_PAYMENT = {
+      enableGymCash: true,
+      enableVodafoneCash: true,
+      enableInstapay: true,
+      vodafoneNumber: "01000000000",
+      instapayHandle: "powerfit@instapay",
+      adminWhatsAppNumbers: ["01000000000"]
+    };
+
     let plans = JSON.parse(localStorage.getItem("pf_v4_plans") || "null") || DEFAULT_PLANS;
     let members = JSON.parse(localStorage.getItem("pf_v4_members") || "[]");
     let workouts = JSON.parse(localStorage.getItem("pf_v4_workouts") || "{}");
     let vipCodes = JSON.parse(localStorage.getItem("pf_v4_vip") || '[{"code":"VIP15","pct":15}]');
     let gymHours = JSON.parse(localStorage.getItem("pf_v4_hours") || "null") || DEFAULT_HOURS;
+    let paymentCfg = JSON.parse(localStorage.getItem("pf_v5_payment") || "null") || DEFAULT_PAYMENT;
+    let memberDiscounts = JSON.parse(localStorage.getItem("pf_v5_member_discounts") || "{}");
     let notifications = JSON.parse(localStorage.getItem("pf_v4_notifs") || "[]");
     let coaches = JSON.parse(localStorage.getItem("pf_v4_coaches") || "null") || DEFAULT_COACHES;
+    let customPasswords = JSON.parse(localStorage.getItem("pf_v7_passwords") || "{}");
+    if (customPasswords[ADMIN_ACCOUNT.email]) ADMIN_ACCOUNT.pass = customPasswords[ADMIN_ACCOUNT.email];
+    if (customPasswords[DEMO_ADMIN_ACCOUNT.email]) DEMO_ADMIN_ACCOUNT.pass = customPasswords[DEMO_ADMIN_ACCOUNT.email];
+    coaches.forEach((c) => {
+      if (customPasswords[c.email]) c.pass = customPasswords[c.email];
+    });
     let currentSession = JSON.parse(sessionStorage.getItem("pf_v4_session") || "null");
     let modalKind = "staff";
 
@@ -782,8 +859,11 @@
       localStorage.setItem("pf_v4_workouts", JSON.stringify(workouts));
       localStorage.setItem("pf_v4_vip", JSON.stringify(vipCodes));
       localStorage.setItem("pf_v4_hours", JSON.stringify(gymHours));
+      localStorage.setItem("pf_v5_payment", JSON.stringify(paymentCfg));
+      localStorage.setItem("pf_v5_member_discounts", JSON.stringify(memberDiscounts));
       localStorage.setItem("pf_v4_notifs", JSON.stringify(notifications));
       localStorage.setItem("pf_v4_coaches", JSON.stringify(coaches));
+      localStorage.setItem("pf_v7_passwords", JSON.stringify(customPasswords));
     }
 
     function todayISO() { return new Date().toISOString().split("T")[0]; }
@@ -830,23 +910,41 @@
       document.getElementById("stCode").value = nextCode();
     }
 
-    function triggerNotification(member, eventLabel) {
-      const message = `مرحباً ${member.name}، تم ${eventLabel} في PowerFit Gym بكود (${member.code})، الباقة: ${member.planName}، ينتهي في ${member.endDate}.`;
-      const cleanPhone = String(member.phone || "").replace(/[^\d]/g, "");
-      const waPhone = cleanPhone.startsWith("01") ? "20" + cleanPhone.slice(1) : cleanPhone;
+    function normalizeEgWa(phoneStr) {
+      const cleanPhone = String(phoneStr || "").replace(/[^\d]/g, "");
+      if (!cleanPhone) return "";
+      if (cleanPhone.startsWith("01") && cleanPhone.length === 11) return "20" + cleanPhone.slice(1);
+      return cleanPhone;
+    }
+
+    function triggerNotification(member, eventLabel, customMessage = null) {
+      const recText = member.receiptNote ? ` (${member.receiptNote})` : "";
+      const payText = member.paymentMethod ? ` | الدفع: ${member.paymentMethod}${recText}` : "";
+      const message = customMessage || `مرحباً ${member.name}، تم ${eventLabel} في PowerFit Gym بكود (${member.code})، الباقة: ${member.planName}${payText}، ينتهي في ${member.endDate}.`;
+      const waPhone = normalizeEgWa(member.phone);
       const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
 
+      const adminList = Array.isArray(paymentCfg.adminWhatsAppNumbers) ? paymentCfg.adminWhatsAppNumbers : [];
+      const adminWaLinks = adminList
+        .map((num) => ({ phone: num, wa: normalizeEgWa(num) }))
+        .filter((x) => x.wa)
+        .map((x) => ({
+          phone: x.phone,
+          waUrl: `https://wa.me/${x.wa}?text=${encodeURIComponent("[إشعار أدمن] " + message)}`
+        }));
+
       notifications.unshift({
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 1000),
         time: new Date().toLocaleString("ar-EG"),
         memberName: member.name,
         memberCode: member.code,
         phone: member.phone,
         message,
-        waUrl
+        waUrl,
+        adminWaLinks
       });
       saveState();
-      return { message, waUrl };
+      return { message, waUrl, adminWaLinks };
     }
 
     function renderHoursBanner() {
@@ -902,10 +1000,32 @@
       return Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map((b) => b.value);
     }
 
-    function findVipDiscount(codeStr) {
-      const c = String(codeStr || "").trim().toUpperCase();
-      if (!c) return null;
-      return vipCodes.find((v) => v.code.toUpperCase() === c) || null;
+    function getEnabledPaymentMethods() {
+      const list = [];
+      if (paymentCfg.enableGymCash) list.push({ id: "gym_cash", label: "الدفع في الجيم" });
+      if (paymentCfg.enableVodafoneCash) list.push({ id: "vodafone_cash", label: "فودافون كاش (أونلاين)" });
+      if (paymentCfg.enableInstapay) list.push({ id: "instapay", label: "إنستاباي InstaPay (أونلاين)" });
+      return list.length ? list : [{ id: "gym_cash", label: "الدفع في الجيم" }];
+    }
+
+    function populatePaymentSelect(selectId, currentVal = "") {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const methods = getEnabledPaymentMethods();
+      sel.innerHTML = methods.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+      if (currentVal && methods.some((m) => m.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function describePaymentMethod(methodId) {
+      if (methodId === "vodafone_cash") {
+        return `تحويل أونلاين عبر فودافون كاش على الرقم: <strong>${paymentCfg.vodafoneNumber || "غير محدد"}</strong>`;
+      }
+      if (methodId === "instapay") {
+        return `تحويل أونلاين عبر إنستاباي (InstaPay) على: <strong>${paymentCfg.instapayHandle || "غير محدد"}</strong>`;
+      }
+      return "الدفع نقداً أو بالبطاقة مباشرة في استقبال الجيم.";
     }
 
     function populatePlanSelects() {
@@ -913,24 +1033,27 @@
       document.getElementById("pubPlan").innerHTML = opts;
       document.getElementById("stPlan").innerHTML = opts;
       document.getElementById("editPlanSel").innerHTML = opts;
+      populatePaymentSelect("pubPaymentMethod");
     }
 
     function onPublicFormChange() {
       const plan = plans.find((p) => p.id === document.getElementById("pubPlan").value) || plans[0];
       const freq = Number(document.getElementById("pubFreq").value);
       const startDate = document.getElementById("pubStartDate").value || todayISO();
-      const vip = findVipDiscount(document.getElementById("pubPromoCode").value);
+      const paySel = document.getElementById("pubPaymentMethod");
+      if (paySel && !paySel.value) populatePaymentSelect("pubPaymentMethod");
+      const payId = paySel ? paySel.value : "gym_cash";
+      const payBox = document.getElementById("pubPaymentDetails");
+      if (payBox) payBox.innerHTML = describePaymentMethod(payId);
+      const recBox = document.getElementById("pubReceiptBox");
+      if (recBox) recBox.classList.toggle("hidden", payId === "gym_cash");
 
       buildDaysGrid("pubDaysPicker", freq, "pubDay");
       const basePrice = Number(plan.rates[freq] || 0);
-      const pct = vip ? Number(vip.pct) : 0;
-      const finalPrice = Math.max(0, Math.round(basePrice * (1 - pct / 100)));
 
-      document.getElementById("pubCalculatedPrice").textContent = `${finalPrice.toLocaleString()} ج.م`;
+      document.getElementById("pubCalculatedPrice").textContent = `${basePrice.toLocaleString()} ج.م`;
       document.getElementById("pubEndHint").textContent = `ينتهي في: ${calcEndDate(startDate, plan.days)}`;
-      document.getElementById("pubDiscountNote").textContent = vip
-        ? `تم تطبيق خصم عميل مميز (${vip.code}: ${vip.pct}%) بدلاً من ${basePrice} ج.م`
-        : "";
+      document.getElementById("pubDiscountNote").textContent = "";
     }
 
     document.getElementById("publicSubForm").addEventListener("submit", (e) => {
@@ -943,27 +1066,36 @@
       const selectedDays = getSelectedDays("pubDay", freq);
       const startDate = document.getElementById("pubStartDate").value;
       const endDate = calcEndDate(startDate, plan.days);
-      const vip = findVipDiscount(document.getElementById("pubPromoCode").value);
-
       if (freq !== 7 && selectedDays.length !== freq) {
         alert(`يرجى تحديد ${freq} أيام من أيام الأسبوع.`);
         return;
       }
 
+      const paySel = document.getElementById("pubPaymentMethod");
+      const payId = paySel ? paySel.value : "gym_cash";
+      const paymentMethod = paySel ? paySel.options[paySel.selectedIndex].text : "الدفع في الجيم";
+      const receiptRef = (document.getElementById("pubReceiptRef") && document.getElementById("pubReceiptRef").value.trim()) || "";
+      const receiptFile = document.getElementById("pubReceiptFile") && document.getElementById("pubReceiptFile").files[0];
+      const receiptNote = payId !== "gym_cash"
+        ? (receiptRef || (receiptFile ? `إيصال: ${receiptFile.name}` : "بانتظار مراجعة الإيصال"))
+        : "";
       const basePrice = Number(plan.rates[freq] || 0);
-      const discountPct = vip ? Number(vip.pct) : 0;
-      const price = Math.max(0, Math.round(basePrice * (1 - discountPct / 100)));
       const code = nextCode();
 
       const newMember = {
         code, name, phone, gender,
         planId: plan.id, planName: plan.name,
         daysPerWeek: freq, selectedDays,
-        discountPct, price, startDate, endDate
+        discountPct: 0, price: basePrice, paymentMethod, receiptNote, startDate, endDate
       };
 
       members.unshift(newMember);
       const notif = triggerNotification(newMember, "تسجيل اشتراك جديد");
+      const adminBtns = (notif.adminWaLinks || []).map((a) => `
+        <a href="${a.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          <button type="button" class="secondary small">واتساب الأدمن (${a.phone})</button>
+        </a>
+      `).join("");
 
       const box = document.getElementById("publicSuccessBox");
       box.classList.remove("hidden");
@@ -972,8 +1104,9 @@
         <div class="notif-item">${notif.message}</div>
         <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
           <a href="${notif.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-            <button type="button" class="green small">إرسال رسالة واتساب</button>
+            <button type="button" class="green small">إرسال واتساب للعميل</button>
           </a>
+          ${adminBtns}
           <button type="button" class="secondary small" onclick="quickMemberLogin('${code}')">دخول حسابي الآن</button>
         </div>
       `;
@@ -1013,6 +1146,10 @@
       if (modalKind === "staff") {
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const pass = document.getElementById("loginPass").value;
+        if (!email.endsWith("@gym.com")) {
+          err.textContent = "يجب استخدام بريد ينتهي بـ @gym.com لدخول الإدارة أو الكوتش.";
+          return;
+        }
 
         if (email === ADMIN_ACCOUNT.email.toLowerCase() && pass === ADMIN_ACCOUNT.pass) {
           currentSession = {
@@ -1124,7 +1261,7 @@
         staffTabs.classList.remove("hidden");
 
         document.querySelector('.tab-btn[data-tab="pricing"]').classList.toggle("hidden", !isAdmin());
-        document.querySelector('.tab-btn[data-tab="coaches"]').classList.toggle("hidden", !isAdmin());
+        document.querySelector('.tab-btn[data-tab="coaches"]').classList.remove("hidden");
         document.querySelector('.tab-btn[data-tab="workouts"]').classList.toggle("hidden", !hasPerm("workouts"));
         document.querySelector('.tab-btn[data-tab="reports"]').classList.toggle("hidden", !hasPerm("reports"));
 
@@ -1133,7 +1270,8 @@
     }
 
     function switchStaffTab(tabName) {
-      if ((tabName === "pricing" || tabName === "coaches") && !isAdmin()) return;
+      if (tabName === "pricing" && !isAdmin()) return;
+      if (tabName === "coaches" && !isStaff()) return;
       if (tabName === "workouts" && !hasPerm("workouts")) return;
       if (tabName === "reports" && !hasPerm("reports")) return;
 
@@ -1223,11 +1361,58 @@
           <div class="workout-day">تمرينك اليوم (${todayDay}):</div>
           <div style="font-size:14px;">${todayExercises}</div>
         </div>
+        <h3>دفع أو تجديد الاشتراك (في الجيم أو أونلاين)</h3>
+        <div class="workout-item" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="memPayMethod">اختر طريقة الدفع</label>
+            <select id="memPayMethod" onchange="onMemberPayChange()"></select>
+          </div>
+          <div id="memPayInfo" style="font-size:12px; color:#cbd5e1; margin-bottom:10px;"></div>
+          <div id="memReceiptBox" class="field hidden">
+            <label for="memReceiptRef">رقم مرجعي أو بيانات إيصال التحويل</label>
+            <input type="text" id="memReceiptRef" placeholder="مثال: رقم العملية أو اسم المحوّل" />
+          </div>
+          <button type="button" class="green small" onclick="memberPayOrRenew('${m.code}')">تأكيد الدفع / تجديد الاشتراك وإرسال الإشعار</button>
+        </div>
         <h3>إشعاراتي</h3>
         <div style="margin-bottom:14px;">${notifsHtml}</div>
         <h3>جدول أيامي الأسبوعية</h3>
         ${weekHtml}
       `;
+      populatePaymentSelect("memPayMethod");
+      onMemberPayChange();
+    }
+
+    function onMemberPayChange() {
+      const sel = document.getElementById("memPayMethod");
+      const info = document.getElementById("memPayInfo");
+      const recBox = document.getElementById("memReceiptBox");
+      if (sel && info) info.innerHTML = describePaymentMethod(sel.value);
+      if (sel && recBox) recBox.classList.toggle("hidden", sel.value === "gym_cash");
+    }
+
+    function memberPayOrRenew(code) {
+      const idx = members.findIndex((x) => x.code.toLowerCase() === code.toLowerCase());
+      if (idx === -1) return;
+      const m = members[idx];
+      const plan = plans.find((p) => p.id === m.planId) || plans[0];
+      const sel = document.getElementById("memPayMethod");
+      const payId = sel ? sel.value : "gym_cash";
+      const payLabel = sel ? sel.options[sel.selectedIndex].text : "الدفع في الجيم";
+      const recInput = document.getElementById("memReceiptRef");
+      const receiptNote = payId !== "gym_cash"
+        ? ((recInput && recInput.value.trim()) || "بانتظار مراجعة الإيصال")
+        : "";
+      const baseStart = calcRemainingDays(m.endDate) > 0 ? m.endDate : todayISO();
+      m.endDate = calcEndDate(baseStart, plan.days);
+      m.paymentMethod = payLabel;
+      m.receiptNote = receiptNote;
+      const notif = triggerNotification(m, `تأكيد دفع/تجديد (${payLabel})`);
+      renderMemberPrivatePortal(code);
+      if (confirm(`تم تسجيل طلب الدفع والتجديد (${payLabel}) وإرسال الإشعار للتطبيق.
+هل تريد فتح واتساب الآن؟`)) {
+        window.open(notif.waUrl, "_blank", "noopener,noreferrer");
+      }
     }
 
     function onStaffFormChange() {
@@ -1426,8 +1611,13 @@
               <div><strong>${n.time}</strong> — ${n.message}</div>
               <div style="margin-top:6px;">
                 <a href="${n.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                  <button type="button" class="green small">فتح واتساب (${n.phone})</button>
+                  <button type="button" class="green small">واتساب العميل (${n.phone})</button>
                 </a>
+                ${(n.adminWaLinks || []).map((a) => `
+                  <a href="${a.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                    <button type="button" class="secondary small">واتساب الأدمن (${a.phone})</button>
+                  </a>
+                `).join("")}
               </div>
             </div>
           `).join("")
@@ -1480,34 +1670,132 @@
       alert("تم حفظ أسعار الباقة.");
     });
 
-    function renderVipCodesList() {
-      const box = document.getElementById("vipCodesList");
-      box.innerHTML = vipCodes.map((v, i) => `
+    function populateDiscountMemberSelect() {
+      const sel = document.getElementById("discMemberSelect");
+      if (!sel) return;
+      sel.innerHTML = members.length
+        ? members.map((m) => `<option value="${m.code}">${m.name} — كود (${m.code})</option>`).join("")
+        : `<option value="">لا يوجد عملاء مسجلون بعد</option>`;
+    }
+
+    function renderAppliedDiscountsList() {
+      const box = document.getElementById("appliedDiscountsList");
+      if (!box) return;
+      const entries = Object.entries(memberDiscounts || {});
+      if (!entries.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:12px;">لم يتم تطبيق خصومات مباشرة على عملاء بعد.</p>`;
+        return;
+      }
+      box.innerHTML = entries.map(([code, pct]) => {
+        const m = members.find((x) => x.code === code);
+        const label = m ? `${m.name} (${code})` : code;
+        return `
+          <div class="notif-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>${label}</strong> — خصم <strong>${pct}%</strong></span>
+            <button type="button" class="danger" onclick="removeMemberDiscount('${code}')">إزالة</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function removeMemberDiscount(code) {
+      if (!isAdmin()) return;
+      delete memberDiscounts[code];
+      const m = members.find((x) => x.code === code);
+      if (m) m.discountPct = 0;
+      saveState();
+      renderAppliedDiscountsList();
+      renderMembersTable();
+    }
+
+    document.getElementById("directDiscountForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const code = document.getElementById("discMemberSelect").value;
+      if (!code) return;
+      const pct = Math.min(90, Math.max(1, Number(document.getElementById("discPctInput").value)));
+      const m = members.find((x) => x.code === code);
+      if (!m) return;
+
+      memberDiscounts[code] = pct;
+      m.discountPct = pct;
+      const plan = plans.find((p) => p.id === m.planId) || plans[0];
+      const basePrice = Number((plan && plan.rates && plan.rates[m.daysPerWeek]) || m.price || 0);
+      m.price = Math.max(0, Math.round(basePrice * (1 - pct / 100)));
+
+      const discMsg = `مرحباً ${m.name}، تم منحك خصماً خاصاً بنسبة ${pct}% على اشتراكك (${m.planName} - كود ${m.code}) ليصبح الإجمالي ${m.price.toLocaleString()} ج.م في PowerFit Gym.`;
+      const notif = triggerNotification(m, "تطبيق خصم خاص", discMsg);
+
+      saveState();
+      renderAppliedDiscountsList();
+      renderMembersTable();
+      e.target.reset();
+
+      const adminWaText = (notif.adminWaLinks || []).map((a) => a.phone).join(" ، ");
+      if (confirm(`تم تطبيق الخصم وإرسال الإشعار داخل التطبيق للعميل.
+إشعار الواتساب جاهز للعميل (${m.phone}) ولأرقام الأدمن (${adminWaText || "غير مضافة"}).
+هل تريد فتح واتساب العميل الآن؟`)) {
+        window.open(notif.waUrl, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    function renderAdminWaList() {
+      const box = document.getElementById("adminWaList");
+      if (!box) return;
+      const nums = Array.isArray(paymentCfg.adminWhatsAppNumbers) ? paymentCfg.adminWhatsAppNumbers : [];
+      if (!nums.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:12px;">لا توجد أرقام واتساب مضافة للأدمن.</p>`;
+        return;
+      }
+      box.innerHTML = nums.map((num, i) => `
         <div class="notif-item" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>كود <strong>${v.code}</strong> — خصم <strong>${v.pct}%</strong></span>
-          <button type="button" class="danger" onclick="removeVipCode(${i})">حذف</button>
+          <span>واتساب الأدمن: <strong>${num}</strong></span>
+          <button type="button" class="danger" onclick="removeAdminWa(${i})">حذف</button>
         </div>
       `).join("");
     }
 
-    function removeVipCode(i) {
+    function removeAdminWa(i) {
       if (!isAdmin()) return;
-      vipCodes.splice(i, 1);
+      paymentCfg.adminWhatsAppNumbers.splice(i, 1);
       saveState();
-      renderVipCodesList();
+      renderAdminWaList();
     }
 
-    document.getElementById("vipDiscountForm").addEventListener("submit", (e) => {
+    document.getElementById("adminWaForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isAdmin()) return;
-      const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
-      const pct = Math.min(90, Math.max(1, Number(document.getElementById("vipPctInput").value)));
-      const existing = vipCodes.findIndex((x) => x.code === code);
-      if (existing >= 0) vipCodes[existing].pct = pct;
-      else vipCodes.push({ code, pct });
+      const num = document.getElementById("adminWaInput").value.trim();
+      if (!num) return;
+      paymentCfg.adminWhatsAppNumbers = paymentCfg.adminWhatsAppNumbers || [];
+      if (!paymentCfg.adminWhatsAppNumbers.includes(num)) {
+        paymentCfg.adminWhatsAppNumbers.push(num);
+      }
       saveState();
-      renderVipCodesList();
+      renderAdminWaList();
       e.target.reset();
+    });
+
+    function loadPaymentSettingsToForm() {
+      document.getElementById("payGymCashCheck").checked = Boolean(paymentCfg.enableGymCash);
+      document.getElementById("payVodafoneCheck").checked = Boolean(paymentCfg.enableVodafoneCash);
+      document.getElementById("payInstapayCheck").checked = Boolean(paymentCfg.enableInstapay);
+      document.getElementById("vodafoneNumInput").value = paymentCfg.vodafoneNumber || "";
+      document.getElementById("instapayHandleInput").value = paymentCfg.instapayHandle || "";
+    }
+
+    document.getElementById("paymentSettingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      paymentCfg.enableGymCash = document.getElementById("payGymCashCheck").checked;
+      paymentCfg.enableVodafoneCash = document.getElementById("payVodafoneCheck").checked;
+      paymentCfg.enableInstapay = document.getElementById("payInstapayCheck").checked;
+      paymentCfg.vodafoneNumber = document.getElementById("vodafoneNumInput").value.trim();
+      paymentCfg.instapayHandle = document.getElementById("instapayHandleInput").value.trim();
+      saveState();
+      populatePaymentSelect("pubPaymentMethod");
+      onPublicFormChange();
+      alert("تم حفظ إعدادات طرق الدفع.");
     });
 
     function loadHoursToForm() {
@@ -1533,7 +1821,10 @@
 
     function renderPricingSection() {
       loadRatesToForm();
-      renderVipCodesList();
+      populateDiscountMemberSelect();
+      renderAppliedDiscountsList();
+      renderAdminWaList();
+      loadPaymentSettingsToForm();
       loadHoursToForm();
     }
 
@@ -1544,6 +1835,10 @@
 
       const name = document.getElementById("coachNameInput").value.trim();
       const email = document.getElementById("coachEmailInput").value.trim().toLowerCase();
+      if (!email.endsWith("@gym.com")) {
+        alert("يجب أن ينتهي بريد الكوتش بـ @gym.com");
+        return;
+      }
       if (email === ADMIN_ACCOUNT.email.toLowerCase() || email === DEMO_ADMIN_ACCOUNT.email.toLowerCase()) {
         alert("لا يمكن تعديل أو استبدال حساب الأدمن الرئيسي أو حساب الديمو.");
         return;
@@ -1589,7 +1884,62 @@
       renderCoachesSection();
     }
 
+    function populatePasswordTargets() {
+      const group = document.getElementById("pwTargetGroup");
+      const sel = document.getElementById("pwTargetSelect");
+      if (!sel || !group) return;
+      if (isAdmin()) {
+        group.classList.remove("hidden");
+        const opts = [
+          `<option value="${ADMIN_ACCOUNT.email}">حساب الأدمن (${ADMIN_ACCOUNT.email})</option>`,
+          `<option value="${DEMO_ADMIN_ACCOUNT.email}">حساب الأدمن التجريبي (${DEMO_ADMIN_ACCOUNT.email})</option>`,
+          ...coaches.map((c) => `<option value="${c.email}">الكوتش: ${c.name} (${c.email})</option>`)
+        ];
+        sel.innerHTML = opts.join("");
+      } else if (isCoach()) {
+        group.classList.add("hidden");
+        sel.innerHTML = `<option value="${currentSession.email}">${currentSession.email}</option>`;
+      }
+    }
+
+    function onPwTargetChange() {}
+
+    document.getElementById("passwordUpdateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isStaff()) return;
+      const p1 = document.getElementById("newPasswordInput").value;
+      const p2 = document.getElementById("confirmPasswordInput").value;
+      if (p1.length < 6) {
+        alert("يجب أن تكون كلمة المرور 6 أحرف على الأقل.");
+        return;
+      }
+      if (p1 !== p2) {
+        alert("كلمتا المرور غير متطابقتين.");
+        return;
+      }
+      const targetEmail = isAdmin()
+        ? document.getElementById("pwTargetSelect").value.trim().toLowerCase()
+        : String(currentSession.email || "").trim().toLowerCase();
+
+      if (targetEmail === ADMIN_ACCOUNT.email.toLowerCase()) {
+        ADMIN_ACCOUNT.pass = p1;
+      } else if (targetEmail === DEMO_ADMIN_ACCOUNT.email.toLowerCase()) {
+        DEMO_ADMIN_ACCOUNT.pass = p1;
+      } else {
+        const idx = coaches.findIndex((c) => c.email.trim().toLowerCase() === targetEmail);
+        if (idx >= 0) coaches[idx].pass = p1;
+      }
+      customPasswords[targetEmail] = p1;
+      saveState();
+      renderCoachesSection();
+      e.target.reset();
+      alert("تم تحديث كلمة المرور بنجاح.");
+    });
+
     function renderCoachesSection() {
+      const addCard = document.getElementById("coachAddCard");
+      if (addCard) addCard.classList.toggle("hidden", !isAdmin());
+      populatePasswordTargets();
       const box = document.getElementById("coachesListBox");
       if (!box) return;
       const primaryCardHtml = `
