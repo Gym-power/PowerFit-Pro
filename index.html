@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PowerFit Pro — نظام متكامل لإدارة الجيم والتمارين</title>
+  <title>PowerFit Pro — نظام الجيم والتمارين</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -78,27 +78,6 @@
     button.danger:hover { background: #b91c1c; }
     button.small { padding: 6px 10px; font-size: 12px; }
 
-    /* تبويبات التنقل */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-    }
-    .tab-btn.active {
-      background: #0284c7;
-      color: #fff;
-      border-color: #0284c7;
-    }
-
     /* بانر الجيم */
     .hero {
       position: relative;
@@ -134,6 +113,27 @@
     }
     .hero h1 { margin: 0 0 4px; font-size: 21px; }
     .hero p { margin: 0; font-size: 13px; color: #cbd5e1; }
+
+    /* تبويبات الإدارة والكوتش (تظهر بعد الدخول فقط) */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: #fff;
+      border-color: #0284c7;
+    }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1.45fr; gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -195,17 +195,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
     .price-val { font-size: 18px; font-weight: 800; color: var(--gold); }
 
     .kpi {
-      background: var(--card);
+      background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
     .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-num { font-size: 22px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .kpi-num { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
@@ -224,6 +225,7 @@
     }
     .active-badge { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .expired-badge { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .vip-badge { background: rgba(234, 179, 8, 0.18); color: #fde047; }
 
     .workout-item {
       background: var(--bg);
@@ -234,13 +236,29 @@
     }
     .workout-day { font-weight: 800; color: var(--gold); margin-bottom: 4px; }
 
+    .notif-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .notif-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
     .hidden { display: none !important; }
 
     /* نافذة الدخول */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 6, 23, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -250,20 +268,11 @@
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
-    }
-    .demo-note {
-      background: var(--bg);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 12px;
     }
     .err { color: #f87171; font-size: 12px; min-height: 16px; margin-bottom: 8px; }
   </style>
@@ -274,11 +283,11 @@
     <header class="topbar">
       <div class="brand-box">
         <span class="brand">PowerFit Pro</span>
-        <span class="pill" id="sessionBadge">الوضع: مشترك / زائر</span>
+        <span class="pill" id="sessionBadge">الوضع: تسجيل اشتراك</span>
       </div>
       <div class="actions" id="topActions">
-        <button type="button" class="gold" onclick="openLoginModal('staff')">دخول الأدمن / الكوتش</button>
-        <button type="button" class="secondary" onclick="openLoginModal('member')">دخول العميل (بكود الاشتراك)</button>
+        <button type="button" class="gold" onclick="openLoginModal('staff')">دخول الإدارة / الكوتش</button>
+        <button type="button" class="secondary" onclick="openLoginModal('member')">دخول العميل</button>
       </div>
     </header>
 
@@ -287,287 +296,354 @@
       <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80" alt="تمرين في الجيم" />
       <div class="hero-content">
         <div>
-          <h1>إدارة الجيم، الباقات، والتقارير</h1>
-          <p>تسعير ديناميكي حسب عدد أيام التمرين الأسبوعية + جداول تمارين مخصصة + بوابة للعميل</p>
+          <h1>PowerFit Gym</h1>
+          <p id="gymHoursBannerSummary">ساعات التمرين تُعرض حسب نظام الجيم الحالي</p>
         </div>
-        <span class="pill" id="headerStatsPill">المشتركون: 0 | الإجمالي: 0 ج.م</span>
+        <span class="pill" id="gymModePill">نظام الجيم: مختلط</span>
       </div>
     </section>
 
-    <!-- أزرار التبويب -->
-    <nav class="tabs">
-      <button type="button" class="tab-btn active" data-tab="subscriptions" onclick="switchTab('subscriptions')">الاشتراكات والأعضاء</button>
-      <button type="button" class="tab-btn" data-tab="workouts" onclick="switchTab('workouts')">أنظمة وجداول التمارين</button>
-      <button type="button" class="tab-btn" data-tab="reports" onclick="switchTab('reports')">التقارير المالية والإحصائيات</button>
-      <button type="button" class="tab-btn" data-tab="pricing" onclick="switchTab('pricing')">إدارة الباقات والأسعار (أدمن)</button>
-      <button type="button" class="tab-btn" data-tab="memberPortal" onclick="switchTab('memberPortal')">بوابة العميل</button>
+    <!-- أزرار لوحة الإدارة والكوتش (تظهر فقط بعد دخول الأدمن أو الكوتش) -->
+    <nav class="tabs hidden" id="staffTabs">
+      <button type="button" class="tab-btn active" data-tab="subscriptions" onclick="switchStaffTab('subscriptions')">الاشتراكات والأعضاء</button>
+      <button type="button" class="tab-btn" data-tab="workouts" onclick="switchStaffTab('workouts')">جداول التمارين</button>
+      <button type="button" class="tab-btn" data-tab="reports" onclick="switchStaffTab('reports')">التقارير والإشعارات</button>
+      <button type="button" class="tab-btn" data-tab="pricing" onclick="switchStaffTab('pricing')">الباقات والخصومات والساعات (أدمن)</button>
     </nav>
 
-    <!-- 1. تبويب الاشتراكات والأعضاء -->
-    <section id="tab-subscriptions" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>تسجيل اشتراك جديد</h2>
-          <form id="subForm">
-            <div class="field">
-              <label for="memberCode">كود العضو</label>
-              <div style="display:flex; gap:8px;">
-                <input type="text" id="memberCode" required placeholder="GYM-1001" />
-                <button type="button" class="secondary small" onclick="fillNextCode()">توليد</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="memberName">اسم العميل</label>
-              <input type="text" id="memberName" required placeholder="الاسم الكامل" />
-            </div>
-
-            <div class="field">
-              <label for="memberPhone">رقم الهاتف</label>
-              <input type="tel" id="memberPhone" required placeholder="01xxxxxxxxx" />
-            </div>
-
-            <div class="field">
-              <label for="planSelect">الباقة (بدون أسعار ثابتة)</label>
-              <select id="planSelect" onchange="onPlanOrFreqChange()"></select>
-            </div>
-
-            <div class="field">
-              <label for="freqSelect">عدد أيام التمرين أسبوعياً</label>
-              <select id="freqSelect" onchange="onPlanOrFreqChange()">
-                <option value="3">3 أيام أسبوعياً</option>
-                <option value="4">4 أيام أسبوعياً</option>
-                <option value="5">5 أيام أسبوعياً</option>
-                <option value="6">6 أيام أسبوعياً</option>
-                <option value="7">7 أيام أسبوعياً (جميع أيام الأسبوع تلقائياً)</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label>تحديد أيام التمرين المناسبة</label>
-              <div class="days-grid" id="daysPicker"></div>
-            </div>
-
-            <div class="field">
-              <label for="startDate">تاريخ البداية</label>
-              <input type="date" id="startDate" required onchange="onPlanOrFreqChange()" />
-            </div>
-
-            <div class="price-box">
-              <div>
-                <div style="font-size:12px; color:var(--muted);">السعر المحسوب تلقائياً</div>
-                <div style="font-size:12px; color:var(--accent);" id="calcEndHint">ينتهي في: -</div>
-              </div>
-              <div class="price-val" id="calculatedPrice">0 ج.م</div>
-            </div>
-
-            <button type="submit" class="green" style="width:100%;">حفظ الاشتراك</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>سجل المشتركين</h2>
+    <!-- الواجهة العامة للزائر / العميل قبل الدخول: التسجيل واختيار الباقة فقط -->
+    <section id="publicRegistrationView">
+      <div class="card" style="max-width: 680px; margin: 0 auto;">
+        <h2>تسجيل اشتراك جديد واختيار الباقة</h2>
+        <div id="publicHoursInfo" class="workout-item" style="margin-bottom:14px;"></div>
+        <form id="publicSubForm">
           <div class="field">
-            <input type="text" id="memberSearch" placeholder="ابحث بالاسم أو الكود أو الهاتف..." oninput="renderMembersTable()" />
+            <label for="pubName">الاسم الكامل</label>
+            <input type="text" id="pubName" required placeholder="اكتب اسمك الكامل" />
           </div>
+
+          <div class="field">
+            <label for="pubPhone">رقم الهاتف / واتساب</label>
+            <input type="tel" id="pubPhone" required placeholder="01xxxxxxxxx" />
+          </div>
+
+          <div class="field">
+            <label for="pubGender">الفئة</label>
+            <select id="pubGender" onchange="onPublicFormChange()">
+              <option value="male">رجال</option>
+              <option value="female">بنات / سيدات</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="pubPlan">اختر الباقة</label>
+            <select id="pubPlan" onchange="onPublicFormChange()"></select>
+          </div>
+
+          <div class="field">
+            <label for="pubFreq">عدد أيام التمرين أسبوعياً</label>
+            <select id="pubFreq" onchange="onPublicFormChange()">
+              <option value="3">3 أيام أسبوعياً</option>
+              <option value="4">4 أيام أسبوعياً</option>
+              <option value="5">5 أيام أسبوعياً</option>
+              <option value="6">6 أيام أسبوعياً</option>
+              <option value="7">7 أيام أسبوعياً (جميع أيام الأسبوع تلقائياً)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>حدد أيام التمرين المناسبة لك</label>
+            <div class="days-grid" id="pubDaysPicker"></div>
+          </div>
+
+          <div class="field">
+            <label for="pubStartDate">تاريخ بداية الاشتراك</label>
+            <input type="date" id="pubStartDate" required onchange="onPublicFormChange()" />
+          </div>
+
+          <div class="field">
+            <label for="pubPromoCode">كود خصم عميل مميز (اختياري)</label>
+            <input type="text" id="pubPromoCode" placeholder="مثال: VIP15" oninput="onPublicFormChange()" />
+          </div>
+
+          <div class="price-box">
+            <div>
+              <div style="font-size:12px; color:var(--muted);">إجمالي الاشتراك</div>
+              <div style="font-size:12px; color:var(--accent);" id="pubEndHint">ينتهي في: -</div>
+              <div style="font-size:11px; color:#fde047;" id="pubDiscountNote"></div>
+            </div>
+            <div class="price-val" id="pubCalculatedPrice">0 ج.م</div>
+          </div>
+
+          <button type="submit" class="green" style="width:100%;">تأكيد التسجيل وإرسال الإشعار</button>
+        </form>
+
+        <div id="publicSuccessBox" class="notif-box hidden" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- بوابة العميل الخاصة: تظهر فقط بعد دخول العميل بكوده -->
+    <section id="memberPrivateView" class="hidden">
+      <div class="card">
+        <h2>حسابي — متابعة الاشتراك وتمارين اليوم</h2>
+        <div id="memberPrivateContent"></div>
+      </div>
+    </section>
+
+    <!-- لوحة الإدارة والكوتش الخاصة: تظهر فقط بعد تسجيل الدخول -->
+    <section id="staffPrivateView" class="hidden">
+      <!-- 1. الاشتراكات والأعضاء -->
+      <div id="staff-tab-subscriptions" class="staff-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h2>إضافة اشتراك جديد (إدارة / كوتش)</h2>
+            <form id="staffSubForm">
+              <div class="field">
+                <label for="stCode">كود العضو</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="stCode" required placeholder="GYM-1001" />
+                  <button type="button" class="secondary small" onclick="fillStaffNextCode()">توليد</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="stName">اسم العميل</label>
+                <input type="text" id="stName" required placeholder="الاسم بالكامل" />
+              </div>
+              <div class="field">
+                <label for="stPhone">رقم الهاتف / واتساب</label>
+                <input type="tel" id="stPhone" required placeholder="01xxxxxxxxx" />
+              </div>
+              <div class="field">
+                <label for="stGender">الفئة</label>
+                <select id="stGender">
+                  <option value="male">رجال</option>
+                  <option value="female">بنات / سيدات</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stPlan">الباقة</label>
+                <select id="stPlan" onchange="onStaffFormChange()"></select>
+              </div>
+              <div class="field">
+                <label for="stFreq">عدد أيام التمرين أسبوعياً</label>
+                <select id="stFreq" onchange="onStaffFormChange()">
+                  <option value="3">3 أيام أسبوعياً</option>
+                  <option value="4">4 أيام أسبوعياً</option>
+                  <option value="5">5 أيام أسبوعياً</option>
+                  <option value="6">6 أيام أسبوعياً</option>
+                  <option value="7">7 أيام أسبوعياً (جميع أيام الأسبوع تلقائياً)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>أيام التمرين</label>
+                <div class="days-grid" id="stDaysPicker"></div>
+              </div>
+              <div class="field">
+                <label for="stStartDate">تاريخ البداية</label>
+                <input type="date" id="stStartDate" required onchange="onStaffFormChange()" />
+              </div>
+              <div class="field">
+                <label for="stDiscountPct">خصم خاص للعميل المميز (%)</label>
+                <input type="number" id="stDiscountPct" min="0" max="90" value="0" oninput="onStaffFormChange()" />
+              </div>
+              <div class="price-box">
+                <div>
+                  <div style="font-size:12px; color:var(--muted);">السعر النهائي</div>
+                  <div style="font-size:12px; color:var(--accent);" id="stEndHint">ينتهي في: -</div>
+                </div>
+                <div class="price-val" id="stCalculatedPrice">0 ج.م</div>
+              </div>
+              <button type="submit" class="green" style="width:100%;">حفظ الاشتراك وإرسال الإشعار</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>قائمة المشتركين</h2>
+            <div class="field">
+              <input type="text" id="stSearch" placeholder="ابحث بالاسم أو الكود أو الهاتف..." oninput="renderMembersTable()" />
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>العميل</th>
+                    <th>الباقة / الأيام</th>
+                    <th>السعر</th>
+                    <th>المتبقي</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="membersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. جداول التمارين -->
+      <div id="staff-tab-workouts" class="staff-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>تخصيص جدول تمرين لعميل (أدمن / كوتش)</h2>
+            <form id="workoutForm">
+              <div class="field">
+                <label for="wkMember">اختر العميل</label>
+                <select id="wkMember" required></select>
+              </div>
+              <div class="field">
+                <label for="wkDay">اليوم</label>
+                <select id="wkDay">
+                  <option value="السبت">السبت</option>
+                  <option value="الأحد">الأحد</option>
+                  <option value="الإثنين">الإثنين</option>
+                  <option value="الثلاثاء">الثلاثاء</option>
+                  <option value="الأربعاء">الأربعاء</option>
+                  <option value="الخميس">الخميس</option>
+                  <option value="الجمعة">الجمعة</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wkExercises">التمارين المطلوبة</label>
+                <textarea id="wkExercises" required placeholder="مثال: صدر علوي بار 4×10، رفرفة جانبي 4×15، بلانك 3×45ث"></textarea>
+              </div>
+              <button type="submit" style="width:100%;">حفظ التمرين للعميل</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>أنظمة التمارين وجداول العملاء</h2>
+            <div class="workout-item">
+              <div class="workout-day">نظام 3 أيام: Full Body / Push-Pull-Legs</div>
+              <div style="font-size:13px; color:#cbd5e1;">مناسب للمبتدئين أو جدول مكثف بتوازن بين القوة والاستشفاء.</div>
+            </div>
+            <div class="workout-item">
+              <div class="workout-day">نظام 4 أيام: Upper / Lower</div>
+              <div style="font-size:13px; color:#cbd5e1;">تقسيم الجزء العلوي والسفلي مرتين أسبوعياً.</div>
+            </div>
+            <div class="workout-item">
+              <div class="workout-day">نظام 5 إلى 7 أيام: تقسيم عضلي متقدم</div>
+              <div style="font-size:13px; color:#cbd5e1;">توزيع عضلي متدرج مع أيام للكارديو أو الاستشفاء حسب هدف المتدرب.</div>
+            </div>
+            <h3>الجداول المخصصة للعملاء</h3>
+            <div id="assignedWorkoutsBox"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. التقارير والإشعارات -->
+      <div id="staff-tab-reports" class="staff-panel hidden">
+        <div class="grid-3" id="reportKpis"></div>
+        <div class="card">
+          <h2>سجل إشعارات التطبيق والواتساب</h2>
+          <div id="notificationsLogBox"></div>
+        </div>
+        <div class="card">
+          <h2>تقرير العملاء والأيام المتبقية</h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
                 <tr>
                   <th>الكود</th>
                   <th>العميل</th>
-                  <th>الباقة / الأيام</th>
-                  <th>السعر</th>
-                  <th>المتبقي</th>
-                  <th>الحالة</th>
-                  <th>إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="membersTbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. تبويب أنظمة وجداول التمارين -->
-    <section id="tab-workouts" class="tab-panel hidden">
-      <div class="grid-2">
-        <div class="card">
-          <h2>إضافة / تحديث جدول تمرين لعميل (أدمن / كوتش)</h2>
-          <p style="font-size:12px; color:var(--muted); margin-top:-6px;">
-            متاح للأدمن والكوتش لتخصيص جدول التمرين لكل عميل حسب أيامه.
-          </p>
-          <form id="workoutAssignForm">
-            <div class="field">
-              <label for="workoutMemberSelect">اختر العميل</label>
-              <select id="workoutMemberSelect" required></select>
-            </div>
-            <div class="field">
-              <label for="workoutDaySelect">اليوم</label>
-              <select id="workoutDaySelect">
-                <option value="السبت">السبت</option>
-                <option value="الأحد">الأحد</option>
-                <option value="الإثنين">الإثنين</option>
-                <option value="الثلاثاء">الثلاثاء</option>
-                <option value="الأربعاء">الأربعاء</option>
-                <option value="الخميس">الخميس</option>
-                <option value="الجمعة">الجمعة</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="workoutExercises">التمارين والمجموعات</label>
-              <textarea id="workoutExercises" required placeholder="مثال: بنش بريس مستوي 4×10، تفتيح دمبل 3×12، ترايسبس كيبل 3×15"></textarea>
-            </div>
-            <button type="submit" style="width:100%;">حفظ التمرين للعميل</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>أنظمة التمارين الجاهزة وجداول العملاء</h2>
-          <h3>أنظمة تدريبية جاهزة</h3>
-          <div class="workout-item">
-            <div class="workout-day">نظام 3 أيام أسبوعياً (Full Body / Push-Pull-Legs)</div>
-            <div style="font-size:13px; color:#cbd5e1;">يوم 1: دفع (صدر + كتف أمامي + ترايسبس) • يوم 2: سحب (ظهر + كتف خلفي + بايسبس) • يوم 3: أرجل + كور.</div>
-          </div>
-          <div class="workout-item">
-            <div class="workout-day">نظام 4 أيام أسبوعياً (Upper / Lower)</div>
-            <div style="font-size:13px; color:#cbd5e1;">يوم 1: علوي A • يوم 2: سفلي A • يوم 3: علوي B • يوم 4: سفلي B.</div>
-          </div>
-          <div class="workout-item">
-            <div class="workout-day">نظام 5 إلى 6 أيام أسبوعياً (Bro Split / PPL)</div>
-            <div style="font-size:13px; color:#cbd5e1;">توزيع عضلي مفصل مع أيام مخصصة للكارديو والمرونة أو استشفاء عضلي مستهدف.</div>
-          </div>
-
-          <h3 style="margin-top:16px;">جداول التمارين المخصصة للعملاء</h3>
-          <div id="assignedWorkoutsList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. تبويب التقارير المالية والإحصائيات -->
-    <section id="tab-reports" class="tab-panel hidden">
-      <div class="grid-3" id="kpiCards"></div>
-      <div class="card">
-        <h2>تقرير تفصيلي بالاشتراكات والأيام المتبقية</h2>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>الكود</th>
-                <th>العميل</th>
-                <th>الهاتف</th>
-                <th>الباقة</th>
-                <th>أيام الأسبوع</th>
-                <th>قيمة الاشتراك</th>
-                <th>تاريخ الانتهاء</th>
-                <th>الأيام المتبقية</th>
-              </tr>
-            </thead>
-            <tbody id="reportsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. تبويب إدارة الباقات والأسعار (للأدمن) -->
-    <section id="tab-pricing" class="tab-panel hidden">
-      <div class="grid-2">
-        <div class="card">
-          <h2>التحكم في الباقات وأسعار عدد الأيام (أدمن)</h2>
-          <p style="font-size:12px; color:var(--muted);">
-            اختر الباقة وعدّل سعر كل اختيار لعدد أيام التمرين الأسبوعية (3، 4، 5، 6، 7 أيام).
-          </p>
-          <form id="pricingForm">
-            <div class="field">
-              <label for="editPlanSelect">الباقة</label>
-              <select id="editPlanSelect" onchange="loadPlanRatesIntoForm()"></select>
-            </div>
-            <div class="field">
-              <label for="rate3">سعر 3 أيام أسبوعياً (ج.م)</label>
-              <input type="number" id="rate3" min="0" step="10" required />
-            </div>
-            <div class="field">
-              <label for="rate4">سعر 4 أيام أسبوعياً (ج.م)</label>
-              <input type="number" id="rate4" min="0" step="10" required />
-            </div>
-            <div class="field">
-              <label for="rate5">سعر 5 أيام أسبوعياً (ج.م)</label>
-              <input type="number" id="rate5" min="0" step="10" required />
-            </div>
-            <div class="field">
-              <label for="rate6">سعر 6 أيام أسبوعياً (ج.م)</label>
-              <input type="number" id="rate6" min="0" step="10" required />
-            </div>
-            <div class="field">
-              <label for="rate7">سعر 7 أيام أسبوعياً (ج.م)</label>
-              <input type="number" id="rate7" min="0" step="10" required />
-            </div>
-            <button type="submit" class="gold" style="width:100%;">حفظ أسعار الباقة</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>جدول مصفوفة الأسعار الحالية</h2>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
+                  <th>الهاتف</th>
                   <th>الباقة</th>
-                  <th>المدة</th>
-                  <th>3 أيام</th>
-                  <th>4 أيام</th>
-                  <th>5 أيام</th>
-                  <th>6 أيام</th>
-                  <th>7 أيام</th>
+                  <th>الأيام/الأسبوع</th>
+                  <th>قيمة الاشتراك</th>
+                  <th>الأيام المتبقية</th>
                 </tr>
               </thead>
-              <tbody id="pricingMatrixTbody"></tbody>
+              <tbody id="reportsTbody"></tbody>
             </table>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- 5. تبويب بوابة العميل -->
-    <section id="tab-memberPortal" class="tab-panel hidden">
-      <div class="card">
-        <h2>بوابة دخول العميل</h2>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <input type="text" id="portalCodeInput" placeholder="أدخل كود اشتراكك (مثال: GYM-1001)" style="max-width:280px;" />
-          <button type="button" onclick="loadMemberPortal()">عرض بياناتي وتمارين اليوم</button>
-        </div>
-        <div id="portalResult">
-          <p style="color:var(--muted); font-size:13px;">أدخل كود الاشتراك لمعرفة عدد الأيام المتبقية، أيام تمرينك، وتمارين اليوم.</p>
+      <!-- 4. إدارة الباقات والخصومات وساعات الرجال والبنات والمختلط (للأدمن) -->
+      <div id="staff-tab-pricing" class="staff-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>أسعار الباقات حسب عدد الأيام (أدمن)</h2>
+            <form id="pricingForm">
+              <div class="field">
+                <label for="editPlanSel">اختر الباقة</label>
+                <select id="editPlanSel" onchange="loadRatesToForm()"></select>
+              </div>
+              <div class="field"><label for="r3">سعر 3 أيام أسبوعياً (ج.م)</label><input type="number" id="r3" min="0" step="10" required /></div>
+              <div class="field"><label for="r4">سعر 4 أيام أسبوعياً (ج.م)</label><input type="number" id="r4" min="0" step="10" required /></div>
+              <div class="field"><label for="r5">سعر 5 أيام أسبوعياً (ج.م)</label><input type="number" id="r5" min="0" step="10" required /></div>
+              <div class="field"><label for="r6">سعر 6 أيام أسبوعياً (ج.م)</label><input type="number" id="r6" min="0" step="10" required /></div>
+              <div class="field"><label for="r7">سعر 7 أيام أسبوعياً (ج.م)</label><input type="number" id="r7" min="0" step="10" required /></div>
+              <button type="submit" class="gold" style="width:100%;">حفظ أسعار الباقة</button>
+            </form>
+          </div>
+
+          <div>
+            <div class="card">
+              <h2>خصومات العملاء المميزين (أدمن)</h2>
+              <form id="vipDiscountForm">
+                <div class="field">
+                  <label for="vipCodeInput">كود خصم مميز (مثال: VIP15)</label>
+                  <input type="text" id="vipCodeInput" required placeholder="VIP15" />
+                </div>
+                <div class="field">
+                  <label for="vipPctInput">نسبة الخصم (%)</label>
+                  <input type="number" id="vipPctInput" min="1" max="90" required placeholder="15" />
+                </div>
+                <button type="submit" class="green" style="width:100%;">إضافة / تحديث كود الخصم</button>
+              </form>
+              <div id="vipCodesList" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>ساعات تمرين الرجال والبنات والوقت المختلط (أدمن)</h2>
+              <form id="gymHoursForm">
+                <div class="field">
+                  <label for="gymScheduleMode">نظام تشغيل الجيم</label>
+                  <select id="gymScheduleMode" onchange="onScheduleModeChange()">
+                    <option value="mixed_open">مختلط طوال الوقت (مفتوح للجميع)</option>
+                    <option value="split_hours">فصل ساعات الرجال والبنات + وقت مختلط</option>
+                    <option value="men_only">رجال فقط</option>
+                    <option value="women_only">بنات / سيدات فقط</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="menHoursInput">ساعات تمرين الرجال</label>
+                  <input type="text" id="menHoursInput" placeholder="مثال: 08:00 ص - 02:00 م" />
+                </div>
+                <div class="field">
+                  <label for="womenHoursInput">ساعات تمرين البنات / السيدات</label>
+                  <input type="text" id="womenHoursInput" placeholder="مثال: 02:30 م - 06:30 م" />
+                </div>
+                <div class="field">
+                  <label for="mixedHoursInput">ساعات التمرين المختلط (للجميع)</label>
+                  <input type="text" id="mixedHoursInput" placeholder="مثال: 07:00 م - 11:30 م" />
+                </div>
+                <button type="submit" style="width:100%;">حفظ إعدادات الساعات</button>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- نافذة تسجيل الدخول -->
+  <!-- نافذة تسجيل الدخول (بدون عرض بيانات الأدمن أو الكوتش بالخارج) -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
-      <h2 id="loginModalTitle">تسجيل الدخول</h2>
-      <div id="staffDemoBox" class="demo-note">
-        <strong>حسابات تجريبية:</strong><br />
-        • أدمن: <code>admin@gym.com</code> / <code>Admin@123</code> (تحكم كامل + أسعار + تقارير + حذف)<br />
-        • كوتش/مشرف: <code>coach@gym.com</code> / <code>Coach@123</code> (إضافة اشتراكات + جداول تمارين)
-      </div>
-      <div id="memberDemoBox" class="demo-note hidden">
-        أدخل كود الاشتراك الخاص بالعميل (مثل <code>GYM-1001</code>) لفتح بوابة العميل مباشرة.
-      </div>
+      <h2 id="modalTitle">تسجيل الدخول</h2>
       <form id="loginForm">
-        <div class="field" id="emailField">
+        <div class="field" id="staffEmailGroup">
           <label for="loginEmail">البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" placeholder="admin@gym.com" />
+          <input type="email" id="loginEmail" placeholder="أدخل البريد الإلكتروني" />
         </div>
-        <div class="field" id="passField">
+        <div class="field" id="staffPassGroup">
           <label for="loginPass">كلمة المرور</label>
-          <input type="password" id="loginPass" placeholder="••••••••" />
+          <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" />
         </div>
-        <div class="field hidden" id="codeLoginField">
-          <label for="loginMemberCode">كود الاشتراك</label>
-          <input type="text" id="loginMemberCode" placeholder="GYM-1001" />
+        <div class="field hidden" id="memberCodeGroup">
+          <label for="loginCode">كود العميل</label>
+          <input type="text" id="loginCode" placeholder="مثال: GYM-1001" />
         </div>
         <div class="err" id="loginErr"></div>
         <div style="display:flex; gap:8px;">
@@ -580,7 +656,7 @@
 
   <script>
     const WEEK_DAYS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
-    const ARABIC_WEEKDAYS_BY_JS_DAY = {
+    const JS_TO_AR_DAY = {
       0: "الأحد",
       1: "الإثنين",
       2: "الثلاثاء",
@@ -590,9 +666,10 @@
       6: "السبت"
     };
 
-    const STAFF_USERS = {
-      "admin@gym.com": { pass: "Admin@123", name: "الأدمن", role: "admin" },
-      "coach@gym.com": { pass: "Coach@123", name: "الكوتش", role: "coach" }
+    // حسابات الإدارة والكوتش (تُحفظ محلياً وتُدخل عبر نموذج الدخول فقط دون إظهارها للزوار)
+    const STAFF_CREDENTIALS = {
+      "admin@powerfit.local": { pass: "Admin@2026", name: "الأدمن", role: "admin" },
+      "coach@powerfit.local": { pass: "Coach@2026", name: "الكوتش", role: "coach" }
     };
 
     const DEFAULT_PLANS = [
@@ -602,24 +679,35 @@
       { id: "annual", name: "الباقة السنوية", days: 365, rates: { 3: 3900, 4: 4700, 5: 5500, 6: 6300, 7: 7100 } }
     ];
 
-    let plans = JSON.parse(localStorage.getItem("pf_plans") || "null") || DEFAULT_PLANS;
-    let members = JSON.parse(localStorage.getItem("pf_members") || "[]");
-    let workouts = JSON.parse(localStorage.getItem("pf_workouts") || "{}"); // { [memberCode]: { [day]: exercisesText } }
-    let session = JSON.parse(sessionStorage.getItem("pf_session") || "null");
-    let loginMode = "staff";
+    const DEFAULT_HOURS = {
+      mode: "split_hours",
+      men: "08:00 ص - 01:30 م",
+      women: "02:00 م - 06:00 م",
+      mixed: "06:30 م - 11:30 م"
+    };
 
-    function saveAll() {
-      localStorage.setItem("pf_plans", JSON.stringify(plans));
-      localStorage.setItem("pf_members", JSON.stringify(members));
-      localStorage.setItem("pf_workouts", JSON.stringify(workouts));
+    let plans = JSON.parse(localStorage.getItem("pf_v3_plans") || "null") || DEFAULT_PLANS;
+    let members = JSON.parse(localStorage.getItem("pf_v3_members") || "[]");
+    let workouts = JSON.parse(localStorage.getItem("pf_v3_workouts") || "{}");
+    let vipCodes = JSON.parse(localStorage.getItem("pf_v3_vip") || '[{"code":"VIP15","pct":15}]');
+    let gymHours = JSON.parse(localStorage.getItem("pf_v3_hours") || "null") || DEFAULT_HOURS;
+    let notifications = JSON.parse(localStorage.getItem("pf_v3_notifs") || "[]");
+    let currentSession = JSON.parse(sessionStorage.getItem("pf_v3_session") || "null");
+    let modalKind = "staff";
+
+    function saveState() {
+      localStorage.setItem("pf_v3_plans", JSON.stringify(plans));
+      localStorage.setItem("pf_v3_members", JSON.stringify(members));
+      localStorage.setItem("pf_v3_workouts", JSON.stringify(workouts));
+      localStorage.setItem("pf_v3_vip", JSON.stringify(vipCodes));
+      localStorage.setItem("pf_v3_hours", JSON.stringify(gymHours));
+      localStorage.setItem("pf_v3_notifs", JSON.stringify(notifications));
     }
 
-    function isAdmin() { return session && session.role === "admin"; }
-    function isStaff() { return session && (session.role === "admin" || session.role === "coach"); }
-
-    function todayISO() {
-      return new Date().toISOString().split("T")[0];
-    }
+    function todayISO() { return new Date().toISOString().split("T")[0]; }
+    function isAdmin() { return currentSession && currentSession.role === "admin"; }
+    function isStaff() { return currentSession && (currentSession.role === "admin" || currentSession.role === "coach"); }
+    function isMember() { return currentSession && currentSession.role === "member"; }
 
     function calcEndDate(startStr, days) {
       const d = new Date(startStr + "T00:00:00");
@@ -628,13 +716,12 @@
     }
 
     function calcRemainingDays(endStr) {
-      const today = new Date(todayISO() + "T00:00:00");
-      const end = new Date(endStr + "T00:00:00");
-      const diff = Math.ceil((end - today) / (1000 * 60 * 60 * 24));
-      return diff;
+      const t = new Date(todayISO() + "T00:00:00");
+      const e = new Date(endStr + "T00:00:00");
+      return Math.ceil((e - t) / (1000 * 60 * 60 * 24));
     }
 
-    function nextMemberCode() {
+    function nextCode() {
       let maxN = 1000;
       members.forEach((m) => {
         const match = String(m.code || "").match(/(\d+)$/);
@@ -646,51 +733,192 @@
       return `GYM-${maxN + 1}`;
     }
 
-    function fillNextCode() {
-      document.getElementById("memberCode").value = nextMemberCode();
+    function fillStaffNextCode() {
+      document.getElementById("stCode").value = nextCode();
     }
 
-    /* التبويبات والصلاحيات */
-    function switchTab(tabName) {
-      if (tabName === "pricing" && !isAdmin()) {
-        alert("إدارة الباقات والأسعار متاحة للأدمن فقط.");
-        openLoginModal("staff");
-        return;
-      }
-      if (tabName === "workouts" && !isStaff()) {
-        alert("تخصيص جداول التمارين متاح للأدمن والكوتش. سجل دخولك أولاً.");
-        openLoginModal("staff");
-        return;
-      }
-      if (tabName === "reports" && !isStaff()) {
-        alert("التقارير المالية متاحة للأدمن والكوتش.");
-        openLoginModal("staff");
-        return;
-      }
+    /* إرسال إشعار داخل التطبيق وتجهيز رابط واتساب */
+    function triggerNotification(member, eventLabel) {
+      const message = `مرحباً ${member.name}، تم ${eventLabel} في PowerFit Gym بكود (${member.code})، الباقة: ${member.planName}، ينتهي في ${member.endDate}.`;
+      const cleanPhone = String(member.phone || "").replace(/[^\d]/g, "");
+      const waPhone = cleanPhone.startsWith("01") ? "20" + cleanPhone.slice(1) : cleanPhone;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
 
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tabName);
+      notifications.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString("ar-EG"),
+        memberName: member.name,
+        memberCode: member.code,
+        phone: member.phone,
+        message,
+        waUrl
       });
-      document.querySelectorAll(".tab-panel").forEach((p) => {
-        p.classList.toggle("hidden", p.id !== `tab-${tabName}`);
-      });
-
-      if (tabName === "reports") renderReports();
-      if (tabName === "pricing") renderPricingTab();
-      if (tabName === "workouts") renderWorkoutsTab();
+      saveState();
+      return { message, waUrl };
     }
 
-    /* نافذة الدخول */
-    function openLoginModal(mode) {
-      loginMode = mode;
+    /* عرض الساعات حسب إعدادات الجيم */
+    function renderHoursBanner() {
+      const pill = document.getElementById("gymModePill");
+      const summary = document.getElementById("gymHoursBannerSummary");
+      const pubBox = document.getElementById("publicHoursInfo");
+
+      let modeTitle = "مختلط طوال الوقت";
+      let details = `الوقت مفتوح للجميع: ${gymHours.mixed || "طوال ساعات العمل"}`;
+
+      if (gymHours.mode === "split_hours") {
+        modeTitle = "ساعات منفصلة للرجال والبنات + وقت مختلط";
+        details = `الرجال: ${gymHours.men} | البنات: ${gymHours.women} | المختلط: ${gymHours.mixed}`;
+      } else if (gymHours.mode === "men_only") {
+        modeTitle = "رجال فقط";
+        details = `ساعات التمرين: ${gymHours.men}`;
+      } else if (gymHours.mode === "women_only") {
+        modeTitle = "بنات / سيدات فقط";
+        details = `ساعات التمرين: ${gymHours.women}`;
+      }
+
+      pill.textContent = `نظام الجيم: ${modeTitle}`;
+      summary.textContent = details;
+      pubBox.innerHTML = `<strong>مواعيد التمرين (${modeTitle}):</strong><br><span style="font-size:13px; color:#cbd5e1;">${details}</span>`;
+    }
+
+    /* بناء منتقي الأيام */
+    function buildDaysGrid(containerId, freq, groupName) {
+      const el = document.getElementById(containerId);
+      const allWeek = Number(freq) === 7;
+      el.innerHTML = WEEK_DAYS.map((day) => `
+        <label class="day-chip ${allWeek ? "checked" : ""}" id="${groupName}-chip-${day}">
+          <input type="checkbox" name="${groupName}" value="${day}" ${allWeek ? "checked disabled" : ""} onchange="syncDayChips('${groupName}', ${freq})" />
+          <span>${day}</span>
+        </label>
+      `).join("");
+    }
+
+    function syncDayChips(groupName, freq) {
+      const boxes = Array.from(document.querySelectorAll(`input[name="${groupName}"]`));
+      const checked = boxes.filter((b) => b.checked);
+      if (Number(freq) !== 7 && checked.length > Number(freq)) {
+        alert(`يمكنك اختيار ${freq} أيام فقط.`);
+        event.target.checked = false;
+      }
+      boxes.forEach((b) => {
+        const chip = document.getElementById(`${groupName}-chip-${b.value}`);
+        if (chip) chip.classList.toggle("checked", b.checked);
+      });
+    }
+
+    function getSelectedDays(groupName, freq) {
+      if (Number(freq) === 7) return [...WEEK_DAYS];
+      return Array.from(document.querySelectorAll(`input[name="${groupName}"]:checked`)).map((b) => b.value);
+    }
+
+    function findVipDiscount(codeStr) {
+      const c = String(codeStr || "").trim().toUpperCase();
+      if (!c) return null;
+      return vipCodes.find((v) => v.code.toUpperCase() === c) || null;
+    }
+
+    /* الواجهة العامة للتسجيل */
+    function populatePlanSelects() {
+      const opts = plans.map((p) => `<option value="${p.id}">${p.name} (${p.days} يوم)</option>`).join("");
+      document.getElementById("pubPlan").innerHTML = opts;
+      document.getElementById("stPlan").innerHTML = opts;
+      document.getElementById("editPlanSel").innerHTML = opts;
+    }
+
+    function onPublicFormChange() {
+      const plan = plans.find((p) => p.id === document.getElementById("pubPlan").value) || plans[0];
+      const freq = Number(document.getElementById("pubFreq").value);
+      const startDate = document.getElementById("pubStartDate").value || todayISO();
+      const vip = findVipDiscount(document.getElementById("pubPromoCode").value);
+
+      buildDaysGrid("pubDaysPicker", freq, "pubDay");
+      const basePrice = Number(plan.rates[freq] || 0);
+      const pct = vip ? Number(vip.pct) : 0;
+      const finalPrice = Math.max(0, Math.round(basePrice * (1 - pct / 100)));
+
+      document.getElementById("pubCalculatedPrice").textContent = `${finalPrice.toLocaleString()} ج.م`;
+      document.getElementById("pubEndHint").textContent = `ينتهي في: ${calcEndDate(startDate, plan.days)}`;
+      document.getElementById("pubDiscountNote").textContent = vip
+        ? `تم تطبيق خصم عميل مميز (${vip.code}: ${vip.pct}%) بدلاً من ${basePrice} ج.م`
+        : "";
+    }
+
+    document.getElementById("publicSubForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pubName").value.trim();
+      const phone = document.getElementById("pubPhone").value.trim();
+      const gender = document.getElementById("pubGender").value;
+      const plan = plans.find((p) => p.id === document.getElementById("pubPlan").value) || plans[0];
+      const freq = Number(document.getElementById("pubFreq").value);
+      const selectedDays = getSelectedDays("pubDay", freq);
+      const startDate = document.getElementById("pubStartDate").value;
+      const endDate = calcEndDate(startDate, plan.days);
+      const vip = findVipDiscount(document.getElementById("pubPromoCode").value);
+
+      if (freq !== 7 && selectedDays.length !== freq) {
+        alert(`يرجى تحديد ${freq} أيام من أيام الأسبوع.`);
+        return;
+      }
+
+      const basePrice = Number(plan.rates[freq] || 0);
+      const discountPct = vip ? Number(vip.pct) : 0;
+      const price = Math.max(0, Math.round(basePrice * (1 - discountPct / 100)));
+      const code = nextCode();
+
+      const newMember = {
+        code,
+        name,
+        phone,
+        gender,
+        planId: plan.id,
+        planName: plan.name,
+        daysPerWeek: freq,
+        selectedDays,
+        discountPct,
+        price,
+        startDate,
+        endDate
+      };
+
+      members.unshift(newMember);
+      const notif = triggerNotification(newMember, "تسجيل اشتراك جديد");
+
+      const box = document.getElementById("publicSuccessBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>تم تسجيل اشتراكك بنجاح — كود العضوية الخاص بك: <code>${code}</code></strong>
+        <div class="notif-item">${notif.message}</div>
+        <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="${notif.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+            <button type="button" class="green small">إرسال رسالة واتساب</button>
+          </a>
+          <button type="button" class="secondary small" onclick="quickMemberLogin('${code}')">دخول حسابي الآن</button>
+        </div>
+      `;
+
+      e.target.reset();
+      document.getElementById("pubStartDate").value = todayISO();
+      onPublicFormChange();
+    });
+
+    function quickMemberLogin(code) {
+      const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
+      if (!m) return;
+      currentSession = { role: "member", name: m.name, code: m.code };
+      sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
+      applyRoleVisibility();
+    }
+
+    /* تسجيل الدخول والخروج */
+    function openLoginModal(kind) {
+      modalKind = kind;
       document.getElementById("loginErr").textContent = "";
-      document.getElementById("loginModalTitle").textContent =
-        mode === "staff" ? "دخول الأدمن / الكوتش" : "دخول العميل بكود الاشتراك";
-      document.getElementById("staffDemoBox").classList.toggle("hidden", mode !== "staff");
-      document.getElementById("emailField").classList.toggle("hidden", mode !== "staff");
-      document.getElementById("passField").classList.toggle("hidden", mode !== "staff");
-      document.getElementById("memberDemoBox").classList.toggle("hidden", mode !== "member");
-      document.getElementById("codeLoginField").classList.toggle("hidden", mode !== "member");
+      document.getElementById("modalTitle").textContent =
+        kind === "staff" ? "دخول الإدارة / الكوتش" : "دخول العميل";
+      document.getElementById("staffEmailGroup").classList.toggle("hidden", kind !== "staff");
+      document.getElementById("staffPassGroup").classList.toggle("hidden", kind !== "staff");
+      document.getElementById("memberCodeGroup").classList.toggle("hidden", kind !== "member");
       document.getElementById("loginModal").classList.add("open");
     }
 
@@ -698,173 +926,254 @@
       document.getElementById("loginModal").classList.remove("open");
     }
 
-    function logout() {
-      session = null;
-      sessionStorage.removeItem("pf_session");
-      renderTopAuth();
-      renderMembersTable();
-      switchTab("subscriptions");
-    }
-
     document.getElementById("loginForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const errEl = document.getElementById("loginErr");
+      const err = document.getElementById("loginErr");
 
-      if (loginMode === "staff") {
+      if (modalKind === "staff") {
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const pass = document.getElementById("loginPass").value;
-        const user = STAFF_USERS[email];
-        if (!user || user.pass !== pass) {
-          errEl.textContent = "بيانات الدخول غير صحيحة.";
+        const acc = STAFF_CREDENTIALS[email];
+        if (!acc || acc.pass !== pass) {
+          err.textContent = "بيانات الدخول غير صحيحة.";
           return;
         }
-        session = { role: user.role, name: user.name, email };
-        sessionStorage.setItem("pf_session", JSON.stringify(session));
+        currentSession = { role: acc.role, name: acc.name, email };
+        sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
         closeLoginModal();
-        renderTopAuth();
-        renderMembersTable();
+        applyRoleVisibility();
       } else {
-        const code = document.getElementById("loginMemberCode").value.trim();
-        const found = members.find((m) => m.code.toLowerCase() === code.toLowerCase());
-        if (!found) {
-          errEl.textContent = "لم يتم العثور على اشتراك بهذا الكود.";
+        const code = document.getElementById("loginCode").value.trim();
+        const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
+        if (!m) {
+          err.textContent = "كود العميل غير صحيح أو غير مسجل.";
           return;
         }
-        session = { role: "member", name: found.name, code: found.code };
-        sessionStorage.setItem("pf_session", JSON.stringify(session));
+        currentSession = { role: "member", name: m.name, code: m.code };
+        sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
         closeLoginModal();
-        renderTopAuth();
-        document.getElementById("portalCodeInput").value = found.code;
-        switchTab("memberPortal");
-        loadMemberPortal();
+        applyRoleVisibility();
       }
     });
 
-    function renderTopAuth() {
+    function logoutSession() {
+      currentSession = null;
+      sessionStorage.removeItem("pf_v3_session");
+      applyRoleVisibility();
+    }
+
+    /* إخفاء أو إظهار الأقسام حسب الصلاحية فقط */
+    function applyRoleVisibility() {
       const badge = document.getElementById("sessionBadge");
-      const actions = document.getElementById("topActions");
-      if (!session) {
-        badge.textContent = "الوضع: مشترك / زائر";
-        actions.innerHTML = `
-          <button type="button" class="gold" onclick="openLoginModal('staff')">دخول الأدمن / الكوتش</button>
+      const topActions = document.getElementById("topActions");
+      const staffTabs = document.getElementById("staffTabs");
+      const publicView = document.getElementById("publicRegistrationView");
+      const memberView = document.getElementById("memberPrivateView");
+      const staffView = document.getElementById("staffPrivateView");
+
+      if (!currentSession) {
+        badge.textContent = "الوضع: تسجيل اشتراك";
+        topActions.innerHTML = `
+          <button type="button" class="gold" onclick="openLoginModal('staff')">دخول الإدارة / الكوتش</button>
           <button type="button" class="secondary" onclick="openLoginModal('member')">دخول العميل</button>
         `;
-      } else {
-        const label = session.role === "member" ? `${session.name} (${session.code})` : session.name;
-        badge.textContent = `الوضع: ${label}`;
-        actions.innerHTML = `<button type="button" class="secondary" onclick="logout()">تسجيل خروج</button>`;
-      }
-    }
-
-    /* الباقات واختيار الأيام والسعر الديناميكي */
-    function populatePlanDropdowns() {
-      const planSel = document.getElementById("planSelect");
-      const editSel = document.getElementById("editPlanSelect");
-      planSel.innerHTML = plans.map((p) => `<option value="${p.id}">${p.name} (${p.days} يوم)</option>`).join("");
-      editSel.innerHTML = plans.map((p) => `<option value="${p.id}">${p.name} (${p.days} يوم)</option>`).join("");
-    }
-
-    function renderDaysPicker() {
-      const freq = Number(document.getElementById("freqSelect").value);
-      const container = document.getElementById("daysPicker");
-      const isAllWeek = freq === 7;
-
-      container.innerHTML = WEEK_DAYS.map((day) => {
-        const checked = isAllWeek ? "checked" : "";
-        const disabled = isAllWeek ? "disabled" : "";
-        return `
-          <label class="day-chip ${isAllWeek ? "checked" : ""}" id="chip-${day}">
-            <input type="checkbox" name="trainDay" value="${day}" ${checked} ${disabled} onchange="onDayCheckboxChange()" />
-            <span>${day}</span>
-          </label>
-        `;
-      }).join("");
-    }
-
-    function onDayCheckboxChange() {
-      const freq = Number(document.getElementById("freqSelect").value);
-      const boxes = Array.from(document.querySelectorAll('input[name="trainDay"]'));
-      const checkedBoxes = boxes.filter((b) => b.checked);
-
-      if (freq !== 7 && checkedBoxes.length > freq) {
-        alert(`يمكنك اختيار ${freq} أيام فقط لهذا الخيار.`);
-        event.target.checked = false;
-      }
-
-      boxes.forEach((b) => {
-        const chip = document.getElementById(`chip-${b.value}`);
-        chip.classList.toggle("checked", b.checked);
-      });
-    }
-
-    function onPlanOrFreqChange() {
-      const planId = document.getElementById("planSelect").value;
-      const freq = Number(document.getElementById("freqSelect").value);
-      const startDate = document.getElementById("startDate").value || todayISO();
-      const plan = plans.find((p) => p.id === planId) || plans[0];
-
-      renderDaysPicker();
-      const price = plan.rates[freq] ?? 0;
-      document.getElementById("calculatedPrice").textContent = `${price.toLocaleString()} ج.م`;
-      document.getElementById("calcEndHint").textContent = `ينتهي في: ${calcEndDate(startDate, plan.days)}`;
-    }
-
-    /* حفظ الاشتراك */
-    document.getElementById("subForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const code = document.getElementById("memberCode").value.trim() || nextMemberCode();
-      const name = document.getElementById("memberName").value.trim();
-      const phone = document.getElementById("memberPhone").value.trim();
-      const plan = plans.find((p) => p.id === document.getElementById("planSelect").value) || plans[0];
-      const freq = Number(document.getElementById("freqSelect").value);
-      const startDate = document.getElementById("startDate").value;
-      const endDate = calcEndDate(startDate, plan.days);
-      const price = plan.rates[freq] ?? 0;
-
-      const selectedDays = Array.from(document.querySelectorAll('input[name="trainDay"]:checked')).map((b) => b.value);
-      if (freq !== 7 && selectedDays.length !== freq) {
-        alert(`يرجى تحديد ${freq} أيام بالضبط من أيام الأسبوع.`);
+        staffTabs.classList.add("hidden");
+        publicView.classList.remove("hidden");
+        memberView.classList.add("hidden");
+        staffView.classList.add("hidden");
         return;
       }
 
-      members.unshift({
-        code,
-        name,
-        phone,
-        planId: plan.id,
-        planName: plan.name,
-        daysPerWeek: freq,
-        selectedDays,
-        price,
-        startDate,
-        endDate
+      topActions.innerHTML = `<button type="button" class="secondary" onclick="logoutSession()">تسجيل خروج</button>`;
+
+      if (isMember()) {
+        badge.textContent = `العميل: ${currentSession.name} (${currentSession.code})`;
+        staffTabs.classList.add("hidden");
+        publicView.classList.add("hidden");
+        staffView.classList.add("hidden");
+        memberView.classList.remove("hidden");
+        renderMemberPrivatePortal(currentSession.code);
+        return;
+      }
+
+      if (isStaff()) {
+        badge.textContent = `${currentSession.name} (${isAdmin() ? "صلاحية أدمن" : "صلاحية كوتش"})`;
+        publicView.classList.add("hidden");
+        memberView.classList.add("hidden");
+        staffView.classList.remove("hidden");
+        staffTabs.classList.remove("hidden");
+
+        // إظهار تبويب إعدادات الأدمن للأدمن فقط
+        const pricingTabBtn = document.querySelector('.tab-btn[data-tab="pricing"]');
+        pricingTabBtn.classList.toggle("hidden", !isAdmin());
+
+        switchStaffTab("subscriptions");
+      }
+    }
+
+    function switchStaffTab(tabName) {
+      if (tabName === "pricing" && !isAdmin()) return;
+      document.querySelectorAll("#staffTabs .tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".staff-panel").forEach((p) => {
+        p.classList.toggle("hidden", p.id !== `staff-tab-${tabName}`);
       });
 
-      saveAll();
+      if (tabName === "subscriptions") {
+        fillStaffNextCode();
+        onStaffFormChange();
+        renderMembersTable();
+      } else if (tabName === "workouts") {
+        renderWorkoutsSection();
+      } else if (tabName === "reports") {
+        renderReportsSection();
+      } else if (tabName === "pricing") {
+        renderPricingSection();
+      }
+    }
+
+    /* بوابة العميل الخاصة */
+    function renderMemberPrivatePortal(code) {
+      const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
+      const box = document.getElementById("memberPrivateContent");
+      if (!m) {
+        box.innerHTML = `<p style="color:#f87171;">تعذر العثور على بيانات الاشتراك.</p>`;
+        return;
+      }
+
+      const rem = Math.max(0, calcRemainingDays(m.endDate));
+      const todayDay = JS_TO_AR_DAY[new Date().getDay()];
+      const hasWorkoutToday = m.selectedDays.includes(todayDay);
+      const wk = workouts[m.code] || {};
+      const todayExercises = wk[todayDay] || (hasWorkoutToday
+        ? "تمرين اليوم محدد في جدولك (بانتظار تخصيص تفاصيل الكوتش إن وُجد)."
+        : "اليوم راحة من التمرين.");
+
+      const memberNotifs = notifications.filter((n) => n.memberCode === m.code);
+      const notifsHtml = memberNotifs.length
+        ? memberNotifs.map((n) => `<div class="notif-item">${n.time} — ${n.message}</div>`).join("")
+        : `<p style="color:var(--muted); font-size:13px;">لا توجد إشعارات جديدة.</p>`;
+
+      const weekHtml = WEEK_DAYS.map((d) => {
+        const activeDay = m.selectedDays.includes(d);
+        return `
+          <div class="workout-item">
+            <div class="workout-day">${d} ${activeDay ? "• يوم تمرين" : "• راحة"}</div>
+            <div style="font-size:13px; color:#cbd5e1;">${wk[d] || (activeDay ? "تمرين حسب جدولك" : "راحة")}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="grid-3">
+          <div class="kpi"><div class="kpi-label">المشترك</div><div class="kpi-num" style="font-size:18px;">${m.name}</div></div>
+          <div class="kpi"><div class="kpi-label">الأيام المتبقية في اشتراكك</div><div class="kpi-num">${rem} يوم</div></div>
+          <div class="kpi"><div class="kpi-label">حالة اليوم (${todayDay})</div><div class="kpi-num" style="font-size:16px; color:${hasWorkoutToday ? "#6ee7b7" : "#facc15"};">${hasWorkoutToday ? "لديك تمرين اليوم" : "يوم راحة"}</div></div>
+        </div>
+        <div class="workout-item" style="border-color:var(--accent);">
+          <div class="workout-day">تمرينك اليوم (${todayDay}):</div>
+          <div style="font-size:14px;">${todayExercises}</div>
+        </div>
+        <h3>إشعاراتي</h3>
+        <div style="margin-bottom:14px;">${notifsHtml}</div>
+        <h3>جدول أيامي الأسبوعية</h3>
+        ${weekHtml}
+      `;
+    }
+
+    /* قسم الاشتراكات والتجديد للإدارة والكوتش */
+    function onStaffFormChange() {
+      const plan = plans.find((p) => p.id === document.getElementById("stPlan").value) || plans[0];
+      const freq = Number(document.getElementById("stFreq").value);
+      const startDate = document.getElementById("stStartDate").value || todayISO();
+      const discPct = Math.min(90, Math.max(0, Number(document.getElementById("stDiscountPct").value || 0)));
+
+      buildDaysGrid("stDaysPicker", freq, "stDay");
+      const base = Number(plan.rates[freq] || 0);
+      const finalPrice = Math.max(0, Math.round(base * (1 - discPct / 100)));
+
+      document.getElementById("stCalculatedPrice").textContent = `${finalPrice.toLocaleString()} ج.م`;
+      document.getElementById("stEndHint").textContent = `ينتهي في: ${calcEndDate(startDate, plan.days)}`;
+    }
+
+    document.getElementById("staffSubForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isStaff()) return;
+
+      const code = document.getElementById("stCode").value.trim() || nextCode();
+      const name = document.getElementById("stName").value.trim();
+      const phone = document.getElementById("stPhone").value.trim();
+      const gender = document.getElementById("stGender").value;
+      const plan = plans.find((p) => p.id === document.getElementById("stPlan").value) || plans[0];
+      const freq = Number(document.getElementById("stFreq").value);
+      const selectedDays = getSelectedDays("stDay", freq);
+      const startDate = document.getElementById("stStartDate").value;
+      const endDate = calcEndDate(startDate, plan.days);
+      const discountPct = Math.min(90, Math.max(0, Number(document.getElementById("stDiscountPct").value || 0)));
+
+      if (freq !== 7 && selectedDays.length !== freq) {
+        alert(`يرجى تحديد ${freq} أيام من أيام الأسبوع.`);
+        return;
+      }
+
+      const base = Number(plan.rates[freq] || 0);
+      const price = Math.max(0, Math.round(base * (1 - discountPct / 100)));
+
+      const memberObj = {
+        code, name, phone, gender,
+        planId: plan.id, planName: plan.name,
+        daysPerWeek: freq, selectedDays,
+        discountPct, price, startDate, endDate
+      };
+
+      members.unshift(memberObj);
+      const notif = triggerNotification(memberObj, "تسجيل اشتراك جديد");
       renderMembersTable();
-      updateHeaderStats();
       e.target.reset();
-      document.getElementById("startDate").value = todayISO();
-      fillNextCode();
-      onPlanOrFreqChange();
+      document.getElementById("stStartDate").value = todayISO();
+      fillStaffNextCode();
+      onStaffFormChange();
+
+      if (confirm(`تم حفظ الاشتراك وإرسال الإشعار داخل التطبيق.
+هل تريد فتح رسالة الواتساب الآن؟`)) {
+        window.open(notif.waUrl, "_blank", "noopener,noreferrer");
+      }
     });
+
+    function renewMemberSub(index) {
+      if (!isStaff()) return;
+      const m = members[index];
+      if (!m) return;
+      const plan = plans.find((p) => p.id === m.planId) || plans[0];
+      const baseStart = calcRemainingDays(m.endDate) > 0 ? m.endDate : todayISO();
+      const newEnd = calcEndDate(baseStart, plan.days);
+
+      m.endDate = newEnd;
+      const notif = triggerNotification(m, "تجديد الاشتراك");
+      renderMembersTable();
+
+      if (confirm(`تم تجديد الاشتراك حتى ${newEnd} وإرسال الإشعار.
+فتح واتساب لإرسال الإشعار؟`)) {
+        window.open(notif.waUrl, "_blank", "noopener,noreferrer");
+      }
+    }
 
     function deleteMember(index) {
       if (!isAdmin()) {
-        alert("حذف الاشتراكات متاح للأدمن فقط.");
+        alert("الحذف متاح للأدمن فقط.");
         return;
       }
       members.splice(index, 1);
-      saveAll();
+      saveState();
       renderMembersTable();
-      updateHeaderStats();
     }
 
     function renderMembersTable() {
-      const q = document.getElementById("memberSearch").value.trim().toLowerCase();
+      const q = document.getElementById("stSearch").value.trim().toLowerCase();
       const tbody = document.getElementById("membersTbody");
 
-      const list = members
+      const rows = members
         .map((m, idx) => ({ ...m, idx }))
         .filter((m) =>
           m.code.toLowerCase().includes(q) ||
@@ -872,96 +1181,91 @@
           m.phone.includes(q)
         );
 
-      tbody.innerHTML = list.map((m) => {
+      tbody.innerHTML = rows.map((m) => {
         const rem = calcRemainingDays(m.endDate);
         const active = rem >= 0;
-        const delBtn = isAdmin()
-          ? `<button type="button" class="danger" onclick="deleteMember(${m.idx})">حذف</button>`
-          : `<span style="color:var(--muted); font-size:11px;">أدمن</span>`;
+        const vipTag = m.discountPct > 0 ? `<span class="badge vip-badge">خصم ${m.discountPct}%</span>` : "";
 
         return `
           <tr>
             <td><strong>${m.code}</strong></td>
-            <td>${m.name}<br><span style="font-size:11px; color:var(--muted);">${m.phone}</span></td>
-            <td>${m.planName}<br><span style="font-size:11px; color:var(--accent);">${m.daysPerWeek} أيام (${m.selectedDays.join("، ")})</span></td>
+            <td>${m.name} ${vipTag}<br><span style="font-size:11px; color:var(--muted);">${m.phone}</span></td>
+            <td>${m.planName}<br><span style="font-size:11px; color:var(--accent);">${m.daysPerWeek} أيام</span></td>
             <td><strong>${Number(m.price).toLocaleString()} ج.م</strong></td>
-            <td>${active ? `${rem} يوم` : "0 يوم"}</td>
-            <td><span class="badge ${active ? "active-badge" : "expired-badge"}">${active ? "ساري" : "منتهي"}</span></td>
-            <td>${delBtn}</td>
+            <td><span class="badge ${active ? "active-badge" : "expired-badge"}">${active ? `${rem} يوم` : "منتهي"}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="green small" onclick="renewMemberSub(${m.idx})">تجديد</button>
+              ${isAdmin() ? `<button type="button" class="danger" onclick="deleteMember(${m.idx})">حذف</button>` : ""}
+            </td>
           </tr>
         `;
       }).join("");
     }
 
-    function updateHeaderStats() {
-      const totalRevenue = members.reduce((sum, m) => sum + Number(m.price || 0), 0);
-      document.getElementById("headerStatsPill").textContent =
-        `المشتركون: ${members.length} | الإجمالي: ${totalRevenue.toLocaleString()} ج.م`;
-    }
-
-    /* التمارين للأدمن والكوتش */
-    function renderWorkoutsTab() {
-      const sel = document.getElementById("workoutMemberSelect");
+    /* جداول التمارين */
+    function renderWorkoutsSection() {
+      const sel = document.getElementById("wkMember");
       sel.innerHTML = members.length
         ? members.map((m) => `<option value="${m.code}">${m.name} (${m.code})</option>`).join("")
-        : `<option value="">لا يوجد عملاء مسجلون بعد</option>`;
+        : `<option value="">لا يوجد عملاء</option>`;
 
-      const listEl = document.getElementById("assignedWorkoutsList");
+      const box = document.getElementById("assignedWorkoutsBox");
       const codes = Object.keys(workouts);
       if (!codes.length) {
-        listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">لم يتم إضافة جداول تمارين مخصصة للعملاء بعد.</p>`;
+        box.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جداول مخصصة للعملاء بعد.</p>`;
         return;
       }
 
-      listEl.innerHTML = codes.map((code) => {
-        const member = members.find((m) => m.code === code);
-        const mName = member ? member.name : code;
-        const daysObj = workouts[code] || {};
-        const dayEntries = Object.entries(daysObj)
+      box.innerHTML = codes.map((code) => {
+        const m = members.find((x) => x.code === code);
+        const label = m ? `${m.name} (${code})` : code;
+        const daysHtml = Object.entries(workouts[code] || {})
           .map(([d, ex]) => `<div>• <strong>${d}:</strong> ${ex}</div>`)
           .join("");
-
-        return `
-          <div class="workout-item">
-            <div class="workout-day">${mName} (${code})</div>
-            <div style="font-size:13px; color:#cbd5e1;">${dayEntries || "لا توجد تمارين"}</div>
-          </div>
-        `;
+        return `<div class="workout-item"><div class="workout-day">${label}</div><div style="font-size:13px; color:#cbd5e1;">${daysHtml}</div></div>`;
       }).join("");
     }
 
-    document.getElementById("workoutAssignForm").addEventListener("submit", (e) => {
+    document.getElementById("workoutForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isStaff()) {
-        alert("متاح للأدمن والكوتش فقط.");
-        return;
-      }
-      const code = document.getElementById("workoutMemberSelect").value;
-      if (!code) {
-        alert("أضف عميلاً أولاً من تبويب الاشتراكات.");
-        return;
-      }
-      const day = document.getElementById("workoutDaySelect").value;
-      const exercises = document.getElementById("workoutExercises").value.trim();
+      if (!isStaff()) return;
+      const code = document.getElementById("wkMember").value;
+      if (!code) return;
+      const day = document.getElementById("wkDay").value;
+      const ex = document.getElementById("wkExercises").value.trim();
       if (!workouts[code]) workouts[code] = {};
-      workouts[code][day] = exercises;
-      saveAll();
-      renderWorkoutsTab();
-      document.getElementById("workoutExercises").value = "";
-      alert(`تم حفظ تمرين يوم ${day} بنجاح.`);
+      workouts[code][day] = ex;
+      saveState();
+      renderWorkoutsSection();
+      document.getElementById("wkExercises").value = "";
+      alert(`تم حفظ تمرين ${day} للعميل.`);
     });
 
-    /* التقارير */
-    function renderReports() {
-      const totalMembers = members.length;
-      const activeMembers = members.filter((m) => calcRemainingDays(m.endDate) >= 0).length;
-      const totalRevenue = members.reduce((s, m) => s + Number(m.price || 0), 0);
+    /* التقارير والإشعارات */
+    function renderReportsSection() {
+      const totalClients = members.length;
+      const activeClients = members.filter((m) => calcRemainingDays(m.endDate) >= 0).length;
+      const totalValue = members.reduce((acc, m) => acc + Number(m.price || 0), 0);
 
-      document.getElementById("kpiCards").innerHTML = `
-        <div class="kpi"><div class="kpi-label">إجمالي عدد العملاء</div><div class="kpi-num">${totalMembers}</div></div>
-        <div class="kpi"><div class="kpi-label">الاشتراكات السارية</div><div class="kpi-num">${activeMembers}</div></div>
-        <div class="kpi"><div class="kpi-label">إجمالي قيمة الاشتراكات</div><div class="kpi-num">${totalRevenue.toLocaleString()} ج.م</div></div>
+      document.getElementById("reportKpis").innerHTML = `
+        <div class="kpi"><div class="kpi-label">عدد العملاء</div><div class="kpi-num">${totalClients}</div></div>
+        <div class="kpi"><div class="kpi-label">الاشتراكات السارية</div><div class="kpi-num">${activeClients}</div></div>
+        <div class="kpi"><div class="kpi-label">إجمالي قيمة الاشتراكات</div><div class="kpi-num">${totalValue.toLocaleString()} ج.م</div></div>
       `;
+
+      const nBox = document.getElementById("notificationsLogBox");
+      nBox.innerHTML = notifications.length
+        ? notifications.slice(0, 8).map((n) => `
+            <div class="notif-item">
+              <div><strong>${n.time}</strong> — ${n.message}</div>
+              <div style="margin-top:6px;">
+                <a href="${n.waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                  <button type="button" class="green small">فتح واتساب (${n.phone})</button>
+                </a>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted); font-size:13px;">لم تُرسل إشعارات بعد.</p>`;
 
       document.getElementById("reportsTbody").innerHTML = members.map((m) => {
         const rem = Math.max(0, calcRemainingDays(m.endDate));
@@ -973,115 +1277,110 @@
             <td>${m.planName}</td>
             <td>${m.daysPerWeek} أيام</td>
             <td><strong>${Number(m.price).toLocaleString()} ج.م</strong></td>
-            <td>${m.endDate}</td>
             <td><strong>${rem} يوم</strong></td>
           </tr>
         `;
       }).join("");
     }
 
-    /* إدارة الباقات والأسعار */
-    function loadPlanRatesIntoForm() {
-      const p = plans.find((x) => x.id === document.getElementById("editPlanSelect").value) || plans[0];
-      document.getElementById("rate3").value = p.rates[3];
-      document.getElementById("rate4").value = p.rates[4];
-      document.getElementById("rate5").value = p.rates[5];
-      document.getElementById("rate6").value = p.rates[6];
-      document.getElementById("rate7").value = p.rates[7];
+    /* إعدادات الأدمن: الأسعار، الخصومات المميزة، والساعات */
+    function loadRatesToForm() {
+      const p = plans.find((x) => x.id === document.getElementById("editPlanSel").value) || plans[0];
+      document.getElementById("r3").value = p.rates[3];
+      document.getElementById("r4").value = p.rates[4];
+      document.getElementById("r5").value = p.rates[5];
+      document.getElementById("r6").value = p.rates[6];
+      document.getElementById("r7").value = p.rates[7];
     }
 
     document.getElementById("pricingForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isAdmin()) {
-        alert("تعديل الأسعار متاح للأدمن فقط.");
-        return;
-      }
-      const planId = document.getElementById("editPlanSelect").value;
+      if (!isAdmin()) return;
+      const planId = document.getElementById("editPlanSel").value;
       const idx = plans.findIndex((x) => x.id === planId);
       if (idx === -1) return;
 
       plans[idx].rates = {
-        3: Number(document.getElementById("rate3").value),
-        4: Number(document.getElementById("rate4").value),
-        5: Number(document.getElementById("rate5").value),
-        6: Number(document.getElementById("rate6").value),
-        7: Number(document.getElementById("rate7").value)
+        3: Number(document.getElementById("r3").value),
+        4: Number(document.getElementById("r4").value),
+        5: Number(document.getElementById("r5").value),
+        6: Number(document.getElementById("r6").value),
+        7: Number(document.getElementById("r7").value)
       };
 
-      saveAll();
-      populatePlanDropdowns();
-      document.getElementById("editPlanSelect").value = planId;
-      renderPricingTab();
-      onPlanOrFreqChange();
-      alert("تم تحديث أسعار الباقة بنجاح.");
+      saveState();
+      populatePlanSelects();
+      document.getElementById("editPlanSel").value = planId;
+      onPublicFormChange();
+      alert("تم حفظ أسعار الباقة.");
     });
 
-    function renderPricingTab() {
-      loadPlanRatesIntoForm();
-      document.getElementById("pricingMatrixTbody").innerHTML = plans.map((p) => `
-        <tr>
-          <td><strong>${p.name}</strong></td>
-          <td>${p.days} يوم</td>
-          <td>${p.rates[3]} ج.م</td>
-          <td>${p.rates[4]} ج.م</td>
-          <td>${p.rates[5]} ج.م</td>
-          <td>${p.rates[6]} ج.م</td>
-          <td>${p.rates[7]} ج.م</td>
-        </tr>
+    function renderVipCodesList() {
+      const box = document.getElementById("vipCodesList");
+      box.innerHTML = vipCodes.map((v, i) => `
+        <div class="notif-item" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>كود <strong>${v.code}</strong> — خصم <strong>${v.pct}%</strong></span>
+          <button type="button" class="danger" onclick="removeVipCode(${i})">حذف</button>
+        </div>
       `).join("");
     }
 
-    /* بوابة العميل */
-    function loadMemberPortal() {
-      const code = document.getElementById("portalCodeInput").value.trim();
-      const box = document.getElementById("portalResult");
-      const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
-
-      if (!m) {
-        box.innerHTML = `<p style="color:#f87171;">لم يتم العثور على مشترك بالكود "${code}".</p>`;
-        return;
-      }
-
-      const rem = Math.max(0, calcRemainingDays(m.endDate));
-      const todayArabicName = ARABIC_WEEKDAYS_BY_JS_DAY[new Date().getDay()];
-      const isTrainingToday = m.selectedDays.includes(todayArabicName);
-      const memberWorkouts = workouts[m.code] || {};
-      const todayWorkoutText = memberWorkouts[todayArabicName] || "لم يضف الكوتش تمريناً خاصاً ليوم " + todayArabicName + " بعد.";
-
-      const allScheduleHtml = WEEK_DAYS.map((d) => {
-        const scheduled = m.selectedDays.includes(d);
-        const ex = memberWorkouts[d] || (scheduled ? "تمرين حسب نظام الباقة" : "راحة / غير محدد");
-        return `
-          <div class="workout-item">
-            <div class="workout-day">${d} ${scheduled ? "(يوم تمرين)" : "(راحة)"}</div>
-            <div style="font-size:13px; color:#cbd5e1;">${ex}</div>
-          </div>
-        `;
-      }).join("");
-
-      box.innerHTML = `
-        <div class="grid-3">
-          <div class="kpi"><div class="kpi-label">المشترك</div><div class="kpi-num" style="font-size:18px;">${m.name}</div></div>
-          <div class="kpi"><div class="kpi-label">الأيام المتبقية في الاشتراك</div><div class="kpi-num">${rem} يوم</div></div>
-          <div class="kpi"><div class="kpi-label">حالة اليوم (${todayArabicName})</div><div class="kpi-num" style="font-size:16px; color:${isTrainingToday ? "#6ee7b7" : "#facc15"};">${isTrainingToday ? "لديك تمرين اليوم" : "يوم راحة"}</div></div>
-        </div>
-        <div class="workout-item" style="border-color:var(--accent);">
-          <div class="workout-day">تمرينك اليوم (${todayArabicName}):</div>
-          <div style="font-size:14px;">${todayWorkoutText}</div>
-        </div>
-        <h3>جدول الأسبوع بالكامل</h3>
-        ${allScheduleHtml}
-      `;
+    function removeVipCode(i) {
+      if (!isAdmin()) return;
+      vipCodes.splice(i, 1);
+      saveState();
+      renderVipCodesList();
     }
 
-    /* التهيئة الأولية */
-    document.getElementById("startDate").value = todayISO();
-    populatePlanDropdowns();
-    fillNextCode();
-    onPlanOrFreqChange();
-    renderTopAuth();
-    renderMembersTable();
-    updateHeaderStats();
+    document.getElementById("vipDiscountForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
+      const pct = Math.min(90, Math.max(1, Number(document.getElementById("vipPctInput").value)));
+      const existing = vipCodes.findIndex((x) => x.code === code);
+      if (existing >= 0) vipCodes[existing].pct = pct;
+      else vipCodes.push({ code, pct });
+      saveState();
+      renderVipCodesList();
+      e.target.reset();
+    });
+
+    function loadHoursToForm() {
+      document.getElementById("gymScheduleMode").value = gymHours.mode;
+      document.getElementById("menHoursInput").value = gymHours.men;
+      document.getElementById("womenHoursInput").value = gymHours.women;
+      document.getElementById("mixedHoursInput").value = gymHours.mixed;
+    }
+
+    function onScheduleModeChange() {}
+
+    document.getElementById("gymHoursForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      gymHours = {
+        mode: document.getElementById("gymScheduleMode").value,
+        men: document.getElementById("menHoursInput").value.trim(),
+        women: document.getElementById("womenHoursInput").value.trim(),
+        mixed: document.getElementById("mixedHoursInput").value.trim()
+      };
+      saveState();
+      renderHoursBanner();
+      alert("تم تحديث إعدادات ساعات التمرين.");
+    });
+
+    function renderPricingSection() {
+      loadRatesToForm();
+      renderVipCodesList();
+      loadHoursToForm();
+    }
+
+    /* بدء التشغيل */
+    document.getElementById("pubStartDate").value = todayISO();
+    document.getElementById("stStartDate").value = todayISO();
+    populatePlanSelects();
+    renderHoursBanner();
+    onPublicFormChange();
+    applyRoleVisibility();
   </script>
 </body>
 </html>
