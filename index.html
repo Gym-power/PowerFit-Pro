@@ -3,170 +3,473 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام إدارة الجيم والاشتراكات</title>
+  <title>PowerFit Pro — نظام إدارة الجيم والاشتراكات</title>
   <style>
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
     body {
       margin: 0;
-      padding: 24px;
-      background: #0f172a;
+      padding: 20px;
+      background: #0b1120;
       color: #f8fafc;
     }
-    .container {
-      max-width: 1000px;
+    .app-wrap {
+      max-width: 1060px;
       margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .role-pill {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    button.secondary {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+    }
+    button.secondary:hover { background: #334155; }
+    button.gold {
+      background: #eab308;
+      color: #0f172a;
+    }
+    button.gold:hover { background: #ca8a04; }
+    button.danger {
+      background: #dc2626;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    button.danger:hover { background: #b91c1c; }
+
+    /* بانر صورة الجيم */
+    .hero-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1f2937;
+      margin-bottom: 20px;
+      min-height: 200px;
+      display: flex;
+      align-items: flex-end;
+      background: #111827;
+    }
+    .hero-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      opacity: 0.55;
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.95), rgba(11, 17, 32, 0.35));
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .hero-card h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #ffffff;
+    }
+    .hero-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1.5fr;
       gap: 20px;
     }
-    @media (max-width: 768px) {
-      .container { grid-template-columns: 1fr; }
+    @media (max-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
     .card {
-      background: #1e293b;
-      border-radius: 12px;
+      background: #111827;
+      border-radius: 14px;
       padding: 20px;
-      border: 1px solid #334155;
+      border: 1px solid #1f2937;
     }
-    h1, h2 { margin-top: 0; font-size: 18px; color: #38bdf8; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      color: #38bdf8;
+    }
     .field { margin-bottom: 12px; }
-    label { display: block; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
-    input, select, button {
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    input, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #0b1120;
       color: #f8fafc;
       font-size: 14px;
     }
-    button {
-      background: #0284c7;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
+    .code-row {
+      display: flex;
+      gap: 8px;
     }
-    button:hover { background: #0369a1; }
-    .search-box {
-      margin-bottom: 12px;
+    .code-row input { flex: 1; }
+    .code-row button {
+      white-space: nowrap;
+      padding: 10px 12px;
+      font-size: 12px;
     }
+    .hint {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     th, td {
       padding: 10px 8px;
       text-align: right;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid #1f2937;
     }
     th { color: #94a3b8; }
     .badge {
       padding: 3px 8px;
       border-radius: 6px;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 700;
       display: inline-block;
     }
     .active { background: #065f46; color: #6ee7b7; }
     .expired { background: #7f1d1d; color: #fca5a5; }
-    .delete-btn {
-      background: #dc2626;
-      padding: 4px 8px;
-      font-size: 12px;
-      width: auto;
-      margin: 0;
+
+    /* نافذة تسجيل دخول الإدارة والمشرفين */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-    .delete-btn:hover { background: #b91c1c; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .demo-creds {
+      background: #0b1120;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+    .err-text {
+      color: #f87171;
+      font-size: 12px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+    .empty-state {
+      text-align: center;
+      color: #64748b;
+      padding: 20px 8px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- نموذج تسجيل اشتراك -->
-    <div class="card">
-      <h1>تسجيل اشتراك جديد</h1>
-      <form id="memberForm">
-        <div class="field">
-          <label for="memberCode">كود العضو</label>
-          <input type="text" id="memberCode" required placeholder="مثال: GYM-101" />
-        </div>
-
-        <div class="field">
-          <label for="fullName">اسم المشترك</label>
-          <input type="text" id="fullName" required placeholder="الاسم بالكامل" />
-        </div>
-
-        <div class="field">
-          <label for="phone">رقم الهاتف</label>
-          <input type="tel" id="phone" required placeholder="01xxxxxxxxx" />
-        </div>
-
-        <div class="field">
-          <label for="plan">الباقة</label>
-          <select id="plan" required>
-            <option value="30">اشتراك شهري (30 يوم - 500 ج.م)</option>
-            <option value="90">اشتراك 3 شهور (90 يوم - 1300 ج.م)</option>
-            <option value="180">اشتراك 6 شهور (180 يوم - 2400 ج.م)</option>
-            <option value="365">اشتراك سنوي (365 يوم - 4200 ج.م)</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="startDate">تاريخ البداية</label>
-          <input type="date" id="startDate" required />
-        </div>
-
-        <button type="submit">حفظ الاشتراك</button>
-      </form>
-    </div>
-
-    <!-- جدول المشتركين -->
-    <div class="card">
-      <h2>قائمة المشتركين الحاليين</h2>
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الكود أو رقم الهاتف..." />
+  <div class="app-wrap">
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">PowerFit Pro</span>
+        <span class="role-pill" id="currentRoleBadge">الوضع الحالي: مشترك / زائر</span>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>الكود</th>
-            <th>الاسم</th>
-            <th>الهاتف</th>
-            <th>الانتهاء</th>
-            <th>الحالة</th>
-            <th>إجراء</th>
-          </tr>
-        </thead>
-        <tbody id="membersTable"></tbody>
-      </table>
+      <div class="top-actions" id="authControls">
+        <button type="button" class="gold" onclick="openStaffModal()">دخول الأدمن والمشرفين</button>
+      </div>
+    </header>
+
+    <!-- بانر بصورة شخص يتمرن في الجيم -->
+    <section class="hero-card">
+      <img
+        src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80"
+        alt="شخص يتمرن في الجيم"
+      />
+      <div class="hero-overlay">
+        <div>
+          <h1>إدارة اشتراكات وأعضاء الجيم</h1>
+          <p>توليد تلقائي لكود العضو، متابعة تواريخ الانتهاء، وصلاحيات مخصصة للأدمن والمشرفين</p>
+        </div>
+        <div class="role-pill" id="activeCountPill">إجمالي المشتركين: 0</div>
+      </div>
+    </section>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="grid-2">
+      <!-- نموذج تسجيل اشتراك جديد -->
+      <div class="card">
+        <h2>تسجيل اشتراك جديد</h2>
+        <form id="memberForm">
+          <div class="field">
+            <label for="memberCode">كود العضو</label>
+            <div class="code-row">
+              <input type="text" id="memberCode" required placeholder="يُولَّد تلقائياً مثل GYM-1001" />
+              <button type="button" class="secondary" onclick="setAutoCode()">كود تلقائي</button>
+            </div>
+            <div class="hint">يُولَّد تلقائياً أو يُكتب يدوي إذا كان للعضو كارت/باركود مسبق.</div>
+          </div>
+
+          <div class="field">
+            <label for="fullName">اسم المشترك</label>
+            <input type="text" id="fullName" required placeholder="الاسم بالكامل" />
+          </div>
+
+          <div class="field">
+            <label for="phone">رقم الهاتف</label>
+            <input type="tel" id="phone" required placeholder="01xxxxxxxxx" />
+          </div>
+
+          <div class="field">
+            <label for="plan">الباقة</label>
+            <select id="plan" required>
+              <option value="30">اشتراك شهري (30 يوم - 500 ج.م)</option>
+              <option value="90">اشتراك 3 شهور (90 يوم - 1300 ج.م)</option>
+              <option value="180">اشتراك 6 شهور (180 يوم - 2400 ج.م)</option>
+              <option value="365">اشتراك سنوي (365 يوم - 4200 ج.م)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="startDate">تاريخ البداية</label>
+            <input type="date" id="startDate" required />
+          </div>
+
+          <button type="submit">حفظ الاشتراك</button>
+        </form>
+      </div>
+
+      <!-- جدول المشتركين -->
+      <div class="card">
+        <h2>قائمة المشتركين الحاليين</h2>
+        <div class="field">
+          <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الكود أو رقم الهاتف..." />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>الانتهاء</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="membersTable"></tbody>
+        </table>
+        <div id="emptyMsg" class="empty-state" style="display:none;">لا توجد اشتراكات مسجلة حتى الآن.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- نافذة دخول الأدمن والمشرفين -->
+  <div class="modal-backdrop" id="staffModal">
+    <div class="modal-box">
+      <h2>دخول الأدمن والمشرفين</h2>
+      <div class="demo-creds">
+        <strong>حسابات تجريبية للعرض (يمكن تغييرها في الكود أو ربطها بـ Supabase):</strong><br />
+        • أدمن: <code>admin@gym.com</code> — كلمة المرور: <code>Admin@123</code> (صلاحية كاملة + حذف)<br />
+        • مشرف: <code>coach@gym.com</code> — كلمة المرور: <code>Coach@123</code> (إضافة وبحث فقط)
+      </div>
+      <form id="staffLoginForm">
+        <div class="field">
+          <label for="staffEmail">البريد الإلكتروني</label>
+          <input type="email" id="staffEmail" required placeholder="admin@gym.com" />
+        </div>
+        <div class="field">
+          <label for="staffPass">كلمة المرور</label>
+          <input type="password" id="staffPass" required placeholder="••••••••" />
+        </div>
+        <div class="err-text" id="loginError"></div>
+        <div class="top-actions">
+          <button type="submit" class="gold" style="flex:1;">تسجيل الدخول</button>
+          <button type="button" class="secondary" onclick="closeStaffModal()">إلغاء</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
+    // حسابات تجريبية للأدمن والمشرف (للعرض السريع؛ يُنصح بالربط بـ Supabase Auth في الإنتاج)
+    const STAFF_ACCOUNTS = {
+      "admin@gym.com": { pass: "Admin@123", name: "الأدمن", role: "admin" },
+      "coach@gym.com": { pass: "Coach@123", name: "مشرف الجيم", role: "coach" }
+    };
+
+    let currentSession = JSON.parse(sessionStorage.getItem("gym_staff_session") || "null");
+    let members = JSON.parse(localStorage.getItem("gym_members") || "[]");
+
     const form = document.getElementById("memberForm");
-    const tableBody = document.getElementById("membersTable");
+    const codeInput = document.getElementById("memberCode");
     const startDateInput = document.getElementById("startDate");
     const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("membersTable");
+    const emptyMsg = document.getElementById("emptyMsg");
+    const staffModal = document.getElementById("staffModal");
+    const staffLoginForm = document.getElementById("staffLoginForm");
+    const loginError = document.getElementById("loginError");
 
-    // تعيين تاريخ اليوم كقيمة افتراضية
     startDateInput.valueAsDate = new Date();
 
-    // تحميل البيانات المحفوظة محلياً في المتصفح
-    let members = JSON.parse(localStorage.getItem("gym_members") || "[]");
+    function generateNextCode() {
+      let maxNum = 1000;
+      members.forEach((m) => {
+        const match = String(m.code || "").match(/(\d+)$/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num >= maxNum) maxNum = num;
+        }
+      });
+      return `GYM-${maxNum + 1}`;
+    }
+
+    function setAutoCode() {
+      codeInput.value = generateNextCode();
+    }
 
     function saveMembers() {
       localStorage.setItem("gym_members", JSON.stringify(members));
     }
 
     function calculateEndDate(startStr, days) {
-      const date = new Date(startStr);
+      const date = new Date(startStr + "T00:00:00");
       date.setDate(date.getDate() + Number(days));
       return date.toISOString().split("T")[0];
     }
 
+    function openStaffModal() {
+      loginError.textContent = "";
+      staffModal.classList.add("open");
+    }
+
+    function closeStaffModal() {
+      staffModal.classList.remove("open");
+      staffLoginForm.reset();
+    }
+
+    function logoutStaff() {
+      currentSession = null;
+      sessionStorage.removeItem("gym_staff_session");
+      renderAuthUI();
+      renderTable(searchInput.value);
+    }
+
+    staffLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("staffEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("staffPass").value;
+      const acc = STAFF_ACCOUNTS[email];
+
+      if (!acc || acc.pass !== pass) {
+        loginError.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+        return;
+      }
+
+      currentSession = { email, name: acc.name, role: acc.role };
+      sessionStorage.setItem("gym_staff_session", JSON.stringify(currentSession));
+      closeStaffModal();
+      renderAuthUI();
+      renderTable(searchInput.value);
+    });
+
+    function renderAuthUI() {
+      const badge = document.getElementById("currentRoleBadge");
+      const controls = document.getElementById("authControls");
+
+      if (!currentSession) {
+        badge.textContent = "الوضع الحالي: مشترك / زائر";
+        controls.innerHTML = `<button type="button" class="gold" onclick="openStaffModal()">دخول الأدمن والمشرفين</button>`;
+      } else if (currentSession.role === "admin") {
+        badge.textContent = `الوضع الحالي: ${currentSession.name} (صلاحية كاملة)`;
+        controls.innerHTML = `<button type="button" class="secondary" onclick="logoutStaff()">تسجيل خروج</button>`;
+      } else {
+        badge.textContent = `الوضع الحالي: ${currentSession.name} (إضافة وبحث)`;
+        controls.innerHTML = `<button type="button" class="secondary" onclick="logoutStaff()">تسجيل خروج</button>`;
+      }
+    }
+
     function deleteMember(index) {
+      if (!currentSession || currentSession.role !== "admin") {
+        alert("حذف الاشتراكات متاح للأدمن فقط.");
+        return;
+      }
       members.splice(index, 1);
       saveMembers();
       renderTable(searchInput.value);
@@ -175,24 +478,35 @@
     function renderTable(filterText = "") {
       const today = new Date().toISOString().split("T")[0];
       const query = filterText.trim().toLowerCase();
+      const isAdmin = currentSession && currentSession.role === "admin";
 
-      tableBody.innerHTML = members
+      document.getElementById("activeCountPill").textContent = `إجمالي المشتركين: ${members.length}`;
+
+      const filtered = members
         .map((m, index) => ({ ...m, index }))
         .filter((m) =>
           m.code.toLowerCase().includes(query) ||
           m.name.toLowerCase().includes(query) ||
           m.phone.includes(query)
-        )
+        );
+
+      emptyMsg.style.display = filtered.length === 0 ? "block" : "none";
+
+      tableBody.innerHTML = filtered
         .map((m) => {
           const isActive = m.endDate >= today;
+          const actionCell = isAdmin
+            ? `<button type="button" class="danger" onclick="deleteMember(${m.index})">حذف</button>`
+            : `<span style="color:#64748b;font-size:12px;">أدمن فقط</span>`;
+
           return `
             <tr>
-              <td>${m.code}</td>
+              <td><strong>${m.code}</strong></td>
               <td>${m.name}</td>
               <td>${m.phone}</td>
               <td>${m.endDate}</td>
               <td><span class="badge ${isActive ? "active" : "expired"}">${isActive ? "ساري" : "منتهي"}</span></td>
-              <td><button type="button" class="delete-btn" onclick="deleteMember(${m.index})">حذف</button></td>
+              <td>${actionCell}</td>
             </tr>
           `;
         })
@@ -201,7 +515,7 @@
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const code = document.getElementById("memberCode").value.trim();
+      const code = codeInput.value.trim() || generateNextCode();
       const name = document.getElementById("fullName").value.trim();
       const phone = document.getElementById("phone").value.trim();
       const days = document.getElementById("plan").value;
@@ -213,12 +527,15 @@
       renderTable(searchInput.value);
       form.reset();
       startDateInput.valueAsDate = new Date();
+      setAutoCode();
     });
 
     searchInput.addEventListener("input", (e) => {
       renderTable(e.target.value);
     });
 
+    setAutoCode();
+    renderAuthUI();
     renderTable();
   </script>
 </body>
