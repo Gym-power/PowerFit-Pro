@@ -252,6 +252,25 @@
       font-size: 13px;
     }
 
+    .perm-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .perm-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .perm-check input { width: auto; margin: 0; }
+
     .hidden { display: none !important; }
 
     /* نافذة الدخول */
@@ -309,6 +328,7 @@
       <button type="button" class="tab-btn" data-tab="workouts" onclick="switchStaffTab('workouts')">جداول التمارين</button>
       <button type="button" class="tab-btn" data-tab="reports" onclick="switchStaffTab('reports')">التقارير والإشعارات</button>
       <button type="button" class="tab-btn" data-tab="pricing" onclick="switchStaffTab('pricing')">الباقات والخصومات والساعات (أدمن)</button>
+      <button type="button" class="tab-btn" data-tab="coaches" onclick="switchStaffTab('coaches')">إدارة الكوتش والصلاحيات (أدمن)</button>
     </nav>
 
     <!-- الواجهة العامة للزائر / العميل قبل الدخول: التسجيل واختيار الباقة فقط -->
@@ -395,7 +415,7 @@
       <!-- 1. الاشتراكات والأعضاء -->
       <div id="staff-tab-subscriptions" class="staff-panel">
         <div class="grid-2">
-          <div class="card">
+          <div class="card" id="staffSubFormCard">
             <h2>إضافة اشتراك جديد (إدارة / كوتش)</h2>
             <form id="staffSubForm">
               <div class="field">
@@ -600,7 +620,7 @@
               <form id="gymHoursForm">
                 <div class="field">
                   <label for="gymScheduleMode">نظام تشغيل الجيم</label>
-                  <select id="gymScheduleMode" onchange="onScheduleModeChange()">
+                  <select id="gymScheduleMode">
                     <option value="mixed_open">مختلط طوال الوقت (مفتوح للجميع)</option>
                     <option value="split_hours">فصل ساعات الرجال والبنات + وقت مختلط</option>
                     <option value="men_only">رجال فقط</option>
@@ -625,10 +645,48 @@
           </div>
         </div>
       </div>
+
+      <!-- 5. إدارة الكوتش والصلاحيات (للأدمن فقط) -->
+      <div id="staff-tab-coaches" class="staff-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>إضافة كوتش جديد وتحديد صلاحياته (أدمن)</h2>
+            <form id="coachAddForm">
+              <div class="field">
+                <label for="coachNameInput">اسم الكوتش</label>
+                <input type="text" id="coachNameInput" required placeholder="مثال: كابتن أحمد" />
+              </div>
+              <div class="field">
+                <label for="coachEmailInput">البريد الإلكتروني للكوتش</label>
+                <input type="email" id="coachEmailInput" required placeholder="coach.ahmed@gym.com" />
+              </div>
+              <div class="field">
+                <label for="coachPassInput">كلمة المرور</label>
+                <input type="text" id="coachPassInput" required placeholder="أدخل كلمة مرور للكوتش" />
+              </div>
+              <div class="field">
+                <label>صلاحيات عمل الكوتش</label>
+                <div class="perm-row">
+                  <label class="perm-check"><input type="checkbox" id="permAddSub" checked /> إضافة اشتراكات</label>
+                  <label class="perm-check"><input type="checkbox" id="permRenewSub" checked /> تجديد اشتراكات</label>
+                  <label class="perm-check"><input type="checkbox" id="permWorkouts" checked /> جداول التمارين</label>
+                  <label class="perm-check"><input type="checkbox" id="permReports" /> عرض التقارير</label>
+                </div>
+              </div>
+              <button type="submit" class="green" style="width:100%;">حفظ الكوتش</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>قائمة الكوتش والتحكم في الصلاحيات والحالة</h2>
+            <div id="coachesListBox"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
-  <!-- نافذة تسجيل الدخول (بدون عرض بيانات الأدمن أو الكوتش بالخارج) -->
+  <!-- نافذة تسجيل الدخول -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
       <h2 id="modalTitle">تسجيل الدخول</h2>
@@ -666,11 +724,23 @@
       6: "السبت"
     };
 
-    // حسابات الإدارة والكوتش (تُحفظ محلياً وتُدخل عبر نموذج الدخول فقط دون إظهارها للزوار)
-    const STAFF_CREDENTIALS = {
-      "admin@powerfit.local": { pass: "Admin@2026", name: "الأدمن", role: "admin" },
-      "coach@powerfit.local": { pass: "Coach@2026", name: "الكوتش", role: "coach" }
+    const ADMIN_ACCOUNT = {
+      email: "admin@powerfit.local",
+      pass: "Admin@2026",
+      name: "الأدمن",
+      role: "admin",
+      permissions: { addSub: true, renewSub: true, workouts: true, reports: true }
     };
+
+    const DEFAULT_COACHES = [
+      {
+        name: "الكوتش الرئيسي",
+        email: "coach@powerfit.local",
+        pass: "Coach@2026",
+        active: true,
+        permissions: { addSub: true, renewSub: true, workouts: true, reports: true }
+      }
+    ];
 
     const DEFAULT_PLANS = [
       { id: "monthly", name: "باقة الشهر", days: 30, rates: { 3: 450, 4: 550, 5: 650, 6: 750, 7: 850 } },
@@ -686,28 +756,39 @@
       mixed: "06:30 م - 11:30 م"
     };
 
-    let plans = JSON.parse(localStorage.getItem("pf_v3_plans") || "null") || DEFAULT_PLANS;
-    let members = JSON.parse(localStorage.getItem("pf_v3_members") || "[]");
-    let workouts = JSON.parse(localStorage.getItem("pf_v3_workouts") || "{}");
-    let vipCodes = JSON.parse(localStorage.getItem("pf_v3_vip") || '[{"code":"VIP15","pct":15}]');
-    let gymHours = JSON.parse(localStorage.getItem("pf_v3_hours") || "null") || DEFAULT_HOURS;
-    let notifications = JSON.parse(localStorage.getItem("pf_v3_notifs") || "[]");
-    let currentSession = JSON.parse(sessionStorage.getItem("pf_v3_session") || "null");
+    let plans = JSON.parse(localStorage.getItem("pf_v4_plans") || "null") || DEFAULT_PLANS;
+    let members = JSON.parse(localStorage.getItem("pf_v4_members") || "[]");
+    let workouts = JSON.parse(localStorage.getItem("pf_v4_workouts") || "{}");
+    let vipCodes = JSON.parse(localStorage.getItem("pf_v4_vip") || '[{"code":"VIP15","pct":15}]');
+    let gymHours = JSON.parse(localStorage.getItem("pf_v4_hours") || "null") || DEFAULT_HOURS;
+    let notifications = JSON.parse(localStorage.getItem("pf_v4_notifs") || "[]");
+    let coaches = JSON.parse(localStorage.getItem("pf_v4_coaches") || "null") || DEFAULT_COACHES;
+    let currentSession = JSON.parse(sessionStorage.getItem("pf_v4_session") || "null");
     let modalKind = "staff";
 
     function saveState() {
-      localStorage.setItem("pf_v3_plans", JSON.stringify(plans));
-      localStorage.setItem("pf_v3_members", JSON.stringify(members));
-      localStorage.setItem("pf_v3_workouts", JSON.stringify(workouts));
-      localStorage.setItem("pf_v3_vip", JSON.stringify(vipCodes));
-      localStorage.setItem("pf_v3_hours", JSON.stringify(gymHours));
-      localStorage.setItem("pf_v3_notifs", JSON.stringify(notifications));
+      localStorage.setItem("pf_v4_plans", JSON.stringify(plans));
+      localStorage.setItem("pf_v4_members", JSON.stringify(members));
+      localStorage.setItem("pf_v4_workouts", JSON.stringify(workouts));
+      localStorage.setItem("pf_v4_vip", JSON.stringify(vipCodes));
+      localStorage.setItem("pf_v4_hours", JSON.stringify(gymHours));
+      localStorage.setItem("pf_v4_notifs", JSON.stringify(notifications));
+      localStorage.setItem("pf_v4_coaches", JSON.stringify(coaches));
     }
 
     function todayISO() { return new Date().toISOString().split("T")[0]; }
     function isAdmin() { return currentSession && currentSession.role === "admin"; }
-    function isStaff() { return currentSession && (currentSession.role === "admin" || currentSession.role === "coach"); }
+    function isCoach() { return currentSession && currentSession.role === "coach"; }
+    function isStaff() { return isAdmin() || isCoach(); }
     function isMember() { return currentSession && currentSession.role === "member"; }
+
+    function hasPerm(permKey) {
+      if (isAdmin()) return true;
+      if (isCoach() && currentSession.permissions) {
+        return Boolean(currentSession.permissions[permKey]);
+      }
+      return false;
+    }
 
     function calcEndDate(startStr, days) {
       const d = new Date(startStr + "T00:00:00");
@@ -737,7 +818,6 @@
       document.getElementById("stCode").value = nextCode();
     }
 
-    /* إرسال إشعار داخل التطبيق وتجهيز رابط واتساب */
     function triggerNotification(member, eventLabel) {
       const message = `مرحباً ${member.name}، تم ${eventLabel} في PowerFit Gym بكود (${member.code})، الباقة: ${member.planName}، ينتهي في ${member.endDate}.`;
       const cleanPhone = String(member.phone || "").replace(/[^\d]/g, "");
@@ -757,7 +837,6 @@
       return { message, waUrl };
     }
 
-    /* عرض الساعات حسب إعدادات الجيم */
     function renderHoursBanner() {
       const pill = document.getElementById("gymModePill");
       const summary = document.getElementById("gymHoursBannerSummary");
@@ -782,7 +861,6 @@
       pubBox.innerHTML = `<strong>مواعيد التمرين (${modeTitle}):</strong><br><span style="font-size:13px; color:#cbd5e1;">${details}</span>`;
     }
 
-    /* بناء منتقي الأيام */
     function buildDaysGrid(containerId, freq, groupName) {
       const el = document.getElementById(containerId);
       const allWeek = Number(freq) === 7;
@@ -818,7 +896,6 @@
       return vipCodes.find((v) => v.code.toUpperCase() === c) || null;
     }
 
-    /* الواجهة العامة للتسجيل */
     function populatePlanSelects() {
       const opts = plans.map((p) => `<option value="${p.id}">${p.name} (${p.days} يوم)</option>`).join("");
       document.getElementById("pubPlan").innerHTML = opts;
@@ -867,18 +944,10 @@
       const code = nextCode();
 
       const newMember = {
-        code,
-        name,
-        phone,
-        gender,
-        planId: plan.id,
-        planName: plan.name,
-        daysPerWeek: freq,
-        selectedDays,
-        discountPct,
-        price,
-        startDate,
-        endDate
+        code, name, phone, gender,
+        planId: plan.id, planName: plan.name,
+        daysPerWeek: freq, selectedDays,
+        discountPct, price, startDate, endDate
       };
 
       members.unshift(newMember);
@@ -906,11 +975,10 @@
       const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
       if (!m) return;
       currentSession = { role: "member", name: m.name, code: m.code };
-      sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
+      sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
       applyRoleVisibility();
     }
 
-    /* تسجيل الدخول والخروج */
     function openLoginModal(kind) {
       modalKind = kind;
       document.getElementById("loginErr").textContent = "";
@@ -933,15 +1001,41 @@
       if (modalKind === "staff") {
         const email = document.getElementById("loginEmail").value.trim().toLowerCase();
         const pass = document.getElementById("loginPass").value;
-        const acc = STAFF_CREDENTIALS[email];
-        if (!acc || acc.pass !== pass) {
-          err.textContent = "بيانات الدخول غير صحيحة.";
+
+        if (email === ADMIN_ACCOUNT.email.toLowerCase() && pass === ADMIN_ACCOUNT.pass) {
+          currentSession = {
+            role: "admin",
+            name: ADMIN_ACCOUNT.name,
+            email: ADMIN_ACCOUNT.email,
+            permissions: ADMIN_ACCOUNT.permissions
+          };
+          sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
+          closeLoginModal();
+          applyRoleVisibility();
           return;
         }
-        currentSession = { role: acc.role, name: acc.name, email };
-        sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
-        closeLoginModal();
-        applyRoleVisibility();
+
+        const matchedCoach = coaches.find(
+          (c) => c.email.trim().toLowerCase() === email && c.pass === pass
+        );
+        if (matchedCoach) {
+          if (!matchedCoach.active) {
+            err.textContent = "حساب الكوتش موقوف حالياً من الإدارة.";
+            return;
+          }
+          currentSession = {
+            role: "coach",
+            name: matchedCoach.name,
+            email: matchedCoach.email,
+            permissions: matchedCoach.permissions || { addSub: true, renewSub: true, workouts: true, reports: false }
+          };
+          sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
+          closeLoginModal();
+          applyRoleVisibility();
+          return;
+        }
+
+        err.textContent = "بيانات الدخول غير صحيحة.";
       } else {
         const code = document.getElementById("loginCode").value.trim();
         const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
@@ -950,7 +1044,7 @@
           return;
         }
         currentSession = { role: "member", name: m.name, code: m.code };
-        sessionStorage.setItem("pf_v3_session", JSON.stringify(currentSession));
+        sessionStorage.setItem("pf_v4_session", JSON.stringify(currentSession));
         closeLoginModal();
         applyRoleVisibility();
       }
@@ -958,11 +1052,10 @@
 
     function logoutSession() {
       currentSession = null;
-      sessionStorage.removeItem("pf_v3_session");
+      sessionStorage.removeItem("pf_v4_session");
       applyRoleVisibility();
     }
 
-    /* إخفاء أو إظهار الأقسام حسب الصلاحية فقط */
     function applyRoleVisibility() {
       const badge = document.getElementById("sessionBadge");
       const topActions = document.getElementById("topActions");
@@ -1003,16 +1096,20 @@
         staffView.classList.remove("hidden");
         staffTabs.classList.remove("hidden");
 
-        // إظهار تبويب إعدادات الأدمن للأدمن فقط
-        const pricingTabBtn = document.querySelector('.tab-btn[data-tab="pricing"]');
-        pricingTabBtn.classList.toggle("hidden", !isAdmin());
+        document.querySelector('.tab-btn[data-tab="pricing"]').classList.toggle("hidden", !isAdmin());
+        document.querySelector('.tab-btn[data-tab="coaches"]').classList.toggle("hidden", !isAdmin());
+        document.querySelector('.tab-btn[data-tab="workouts"]').classList.toggle("hidden", !hasPerm("workouts"));
+        document.querySelector('.tab-btn[data-tab="reports"]').classList.toggle("hidden", !hasPerm("reports"));
 
         switchStaffTab("subscriptions");
       }
     }
 
     function switchStaffTab(tabName) {
-      if (tabName === "pricing" && !isAdmin()) return;
+      if ((tabName === "pricing" || tabName === "coaches") && !isAdmin()) return;
+      if (tabName === "workouts" && !hasPerm("workouts")) return;
+      if (tabName === "reports" && !hasPerm("reports")) return;
+
       document.querySelectorAll("#staffTabs .tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tabName);
       });
@@ -1021,6 +1118,7 @@
       });
 
       if (tabName === "subscriptions") {
+        document.getElementById("staffSubFormCard").classList.toggle("hidden", !hasPerm("addSub"));
         fillStaffNextCode();
         onStaffFormChange();
         renderMembersTable();
@@ -1030,10 +1128,11 @@
         renderReportsSection();
       } else if (tabName === "pricing") {
         renderPricingSection();
+      } else if (tabName === "coaches") {
+        renderCoachesSection();
       }
     }
 
-    /* بوابة العميل الخاصة */
     function renderMemberPrivatePortal(code) {
       const m = members.find((x) => x.code.toLowerCase() === code.toLowerCase());
       const box = document.getElementById("memberPrivateContent");
@@ -1082,7 +1181,6 @@
       `;
     }
 
-    /* قسم الاشتراكات والتجديد للإدارة والكوتش */
     function onStaffFormChange() {
       const plan = plans.find((p) => p.id === document.getElementById("stPlan").value) || plans[0];
       const freq = Number(document.getElementById("stFreq").value);
@@ -1099,7 +1197,10 @@
 
     document.getElementById("staffSubForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isStaff()) return;
+      if (!hasPerm("addSub")) {
+        alert("ليس لديك صلاحية إضافة اشتراكات.");
+        return;
+      }
 
       const code = document.getElementById("stCode").value.trim() || nextCode();
       const name = document.getElementById("stName").value.trim();
@@ -1142,7 +1243,10 @@
     });
 
     function renewMemberSub(index) {
-      if (!isStaff()) return;
+      if (!hasPerm("renewSub")) {
+        alert("ليس لديك صلاحية تجديد الاشتراكات.");
+        return;
+      }
       const m = members[index];
       if (!m) return;
       const plan = plans.find((p) => p.id === m.planId) || plans[0];
@@ -1185,6 +1289,12 @@
         const rem = calcRemainingDays(m.endDate);
         const active = rem >= 0;
         const vipTag = m.discountPct > 0 ? `<span class="badge vip-badge">خصم ${m.discountPct}%</span>` : "";
+        const renewBtn = hasPerm("renewSub")
+          ? `<button type="button" class="green small" onclick="renewMemberSub(${m.idx})">تجديد</button>`
+          : "";
+        const delBtn = isAdmin()
+          ? `<button type="button" class="danger" onclick="deleteMember(${m.idx})">حذف</button>`
+          : "";
 
         return `
           <tr>
@@ -1193,16 +1303,12 @@
             <td>${m.planName}<br><span style="font-size:11px; color:var(--accent);">${m.daysPerWeek} أيام</span></td>
             <td><strong>${Number(m.price).toLocaleString()} ج.م</strong></td>
             <td><span class="badge ${active ? "active-badge" : "expired-badge"}">${active ? `${rem} يوم` : "منتهي"}</span></td>
-            <td style="white-space:nowrap;">
-              <button type="button" class="green small" onclick="renewMemberSub(${m.idx})">تجديد</button>
-              ${isAdmin() ? `<button type="button" class="danger" onclick="deleteMember(${m.idx})">حذف</button>` : ""}
-            </td>
+            <td style="white-space:nowrap;">${renewBtn} ${delBtn}</td>
           </tr>
         `;
       }).join("");
     }
 
-    /* جداول التمارين */
     function renderWorkoutsSection() {
       const sel = document.getElementById("wkMember");
       sel.innerHTML = members.length
@@ -1228,7 +1334,7 @@
 
     document.getElementById("workoutForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!isStaff()) return;
+      if (!hasPerm("workouts")) return;
       const code = document.getElementById("wkMember").value;
       if (!code) return;
       const day = document.getElementById("wkDay").value;
@@ -1241,7 +1347,6 @@
       alert(`تم حفظ تمرين ${day} للعميل.`);
     });
 
-    /* التقارير والإشعارات */
     function renderReportsSection() {
       const totalClients = members.length;
       const activeClients = members.filter((m) => calcRemainingDays(m.endDate) >= 0).length;
@@ -1283,7 +1388,6 @@
       }).join("");
     }
 
-    /* إعدادات الأدمن: الأسعار، الخصومات المميزة، والساعات */
     function loadRatesToForm() {
       const p = plans.find((x) => x.id === document.getElementById("editPlanSel").value) || plans[0];
       document.getElementById("r3").value = p.rates[3];
@@ -1352,8 +1456,6 @@
       document.getElementById("mixedHoursInput").value = gymHours.mixed;
     }
 
-    function onScheduleModeChange() {}
-
     document.getElementById("gymHoursForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isAdmin()) return;
@@ -1372,6 +1474,86 @@
       loadRatesToForm();
       renderVipCodesList();
       loadHoursToForm();
+    }
+
+    /* إدارة الكوتش والصلاحيات للأدمن */
+    document.getElementById("coachAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+
+      const name = document.getElementById("coachNameInput").value.trim();
+      const email = document.getElementById("coachEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("coachPassInput").value;
+      const permissions = {
+        addSub: document.getElementById("permAddSub").checked,
+        renewSub: document.getElementById("permRenewSub").checked,
+        workouts: document.getElementById("permWorkouts").checked,
+        reports: document.getElementById("permReports").checked
+      };
+
+      const existingIdx = coaches.findIndex((c) => c.email.toLowerCase() === email);
+      const coachObj = { name, email, pass, active: true, permissions };
+      if (existingIdx >= 0) coaches[existingIdx] = coachObj;
+      else coaches.push(coachObj);
+
+      saveState();
+      renderCoachesSection();
+      e.target.reset();
+      alert("تم حفظ بيانات وصلاحيات الكوتش.");
+    });
+
+    function toggleCoachActive(idx) {
+      if (!isAdmin() || !coaches[idx]) return;
+      coaches[idx].active = !coaches[idx].active;
+      saveState();
+      renderCoachesSection();
+    }
+
+    function toggleCoachPerm(idx, permKey) {
+      if (!isAdmin() || !coaches[idx]) return;
+      coaches[idx].permissions = coaches[idx].permissions || {};
+      coaches[idx].permissions[permKey] = !coaches[idx].permissions[permKey];
+      saveState();
+      renderCoachesSection();
+    }
+
+    function deleteCoach(idx) {
+      if (!isAdmin() || !coaches[idx]) return;
+      coaches.splice(idx, 1);
+      saveState();
+      renderCoachesSection();
+    }
+
+    function renderCoachesSection() {
+      const box = document.getElementById("coachesListBox");
+      if (!coaches.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا يوجد كوتش مسجلون حالياً.</p>`;
+        return;
+      }
+
+      box.innerHTML = coaches.map((c, i) => {
+        const perms = c.permissions || {};
+        return `
+          <div class="workout-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div class="workout-day">${c.name} <span class="badge ${c.active ? "active-badge" : "expired-badge"}">${c.active ? "نشط" : "موقوف"}</span></div>
+                <div style="font-size:12px; color:var(--muted);">البريد: ${c.email} | كلمة المرور: <code>${c.pass}</code></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="secondary small" onclick="toggleCoachActive(${i})">${c.active ? "إيقاف" : "تفعيل"}</button>
+                <button type="button" class="danger" onclick="deleteCoach(${i})">حذف</button>
+              </div>
+            </div>
+            <div class="perm-row" style="margin-top:10px;">
+              <label class="perm-check"><input type="checkbox" ${perms.addSub ? "checked" : ""} onchange="toggleCoachPerm(${i}, 'addSub')" /> إضافة اشتراكات</label>
+              <label class="perm-check"><input type="checkbox" ${perms.renewSub ? "checked" : ""} onchange="toggleCoachPerm(${i}, 'renewSub')" /> تجديد اشتراكات</label>
+              <label class="perm-check"><input type="checkbox" ${perms.workouts ? "checked" : ""} onchange="toggleCoachPerm(${i}, 'workouts')" /> جداول التمارين</label>
+              <label class="perm-check"><input type="checkbox" ${perms.reports ? "checked" : ""} onchange="toggleCoachPerm(${i}, 'reports')" /> عرض التقارير</label>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     /* بدء التشغيل */
