@@ -1864,6 +1864,10 @@
 
     function toggleCoachActive(idx) {
       if (!isAdmin() || !coaches[idx]) return;
+      if (isProtectedPrimaryAdminEmail(coaches[idx].email) && !isPrimaryAdmin()) {
+        alert("لا يمكن تعديل حالة الأدمن الرئيسي من أي حساب آخر.");
+        return;
+      }
       coaches[idx].active = !coaches[idx].active;
       saveState();
       renderCoachesSection();
@@ -1871,6 +1875,10 @@
 
     function toggleCoachPerm(idx, permKey) {
       if (!isAdmin() || !coaches[idx]) return;
+      if (isProtectedPrimaryAdminEmail(coaches[idx].email) && !isPrimaryAdmin()) {
+        alert("لا يمكن تعديل صلاحيات الأدمن الرئيسي من أي حساب آخر.");
+        return;
+      }
       coaches[idx].permissions = coaches[idx].permissions || {};
       coaches[idx].permissions[permKey] = !coaches[idx].permissions[permKey];
       saveState();
@@ -1879,19 +1887,34 @@
 
     function deleteCoach(idx) {
       if (!isAdmin() || !coaches[idx]) return;
+      if (isProtectedPrimaryAdminEmail(coaches[idx].email) && !isPrimaryAdmin()) {
+        alert("لا يمكن حذف الأدمن الرئيسي من أي حساب آخر.");
+        return;
+      }
       coaches.splice(idx, 1);
       saveState();
       renderCoachesSection();
+    }
+
+    function isProtectedPrimaryAdminEmail(email) {
+      return String(email || "").trim().toLowerCase() === ADMIN_ACCOUNT.email.toLowerCase();
     }
 
     function populatePasswordTargets() {
       const group = document.getElementById("pwTargetGroup");
       const sel = document.getElementById("pwTargetSelect");
       if (!sel || !group) return;
-      if (isAdmin()) {
+      if (isPrimaryAdmin()) {
         group.classList.remove("hidden");
         const opts = [
-          `<option value="${ADMIN_ACCOUNT.email}">حساب الأدمن (${ADMIN_ACCOUNT.email})</option>`,
+          `<option value="${ADMIN_ACCOUNT.email}">حساب الأدمن الرئيسي (${ADMIN_ACCOUNT.email}) — محمي</option>`,
+          `<option value="${DEMO_ADMIN_ACCOUNT.email}">حساب الأدمن التجريبي (${DEMO_ADMIN_ACCOUNT.email})</option>`,
+          ...coaches.map((c) => `<option value="${c.email}">الكوتش: ${c.name} (${c.email})</option>`)
+        ];
+        sel.innerHTML = opts.join("");
+      } else if (isDemoAdmin()) {
+        group.classList.remove("hidden");
+        const opts = [
           `<option value="${DEMO_ADMIN_ACCOUNT.email}">حساب الأدمن التجريبي (${DEMO_ADMIN_ACCOUNT.email})</option>`,
           ...coaches.map((c) => `<option value="${c.email}">الكوتش: ${c.name} (${c.email})</option>`)
         ];
@@ -1920,6 +1943,11 @@
       const targetEmail = isAdmin()
         ? document.getElementById("pwTargetSelect").value.trim().toLowerCase()
         : String(currentSession.email || "").trim().toLowerCase();
+
+      if (isProtectedPrimaryAdminEmail(targetEmail) && !isPrimaryAdmin()) {
+        alert("لا يمكن لأي حساب آخر تعديل كلمة مرور الأدمن الرئيسي نهائياً ما عدا الأدمن الرئيسي فقط.");
+        return;
+      }
 
       if (targetEmail === ADMIN_ACCOUNT.email.toLowerCase()) {
         ADMIN_ACCOUNT.pass = p1;
